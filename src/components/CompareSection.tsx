@@ -1,9 +1,12 @@
 import { comparePlans, compareRows, SPECIALIST_URL } from '../data/content';
+import { useInView } from '../hooks/useInView';
 
 export function CompareSection() {
+  const { ref, inView } = useInView<HTMLDivElement>();
+
   return (
     <section id="comparar" className="section compare" aria-labelledby="comparar-title">
-      <div className="container">
+      <div ref={ref} className={`container reveal${inView ? ' reveal--visible' : ''}`}>
         <h2 id="comparar-title" className="section__title">
           Compare os planos
         </h2>

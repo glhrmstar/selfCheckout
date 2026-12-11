@@ -19,6 +19,43 @@ describe('Página de planos', () => {
     expect(screen.getByText('Mais completo')).toBeInTheDocument();
   });
 
+  it('cards entram depois do título: centro primeiro, pontas depois', () => {
+    render(<App />);
+    const delays = screen
+      .getAllByRole('article')
+      .map((card) => parseFloat(card.style.getPropertyValue('--enter-delay')));
+
+    // Título: 7 palavras, 0.1s de intervalo e 0.4s de duração → termina em 1.0s.
+    expect(delays[1]).toBeCloseTo(1.0);
+    expect(delays[0]).toBeGreaterThan(delays[1]);
+    expect(delays[2]).toBeCloseTo(delays[0]);
+  });
+
+  it('mostra o botão flutuante do WhatsApp', () => {
+    render(<App />);
+    expect(screen.getByRole('link', { name: /WhatsApp/ })).toHaveClass('whatsapp-button');
+  });
+
+  it('rodapé: links externos e responsáveis técnicos em acordeão no mobile', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const footer = screen.getByRole('contentinfo');
+
+    expect(within(footer).getByRole('link', { name: 'Aviso de Privacidade' })).toHaveAttribute(
+      'href',
+      'https://starbem.app/aviso-de-privacidade',
+    );
+    expect(within(footer).getByRole('link', { name: /Reclame Aqui/ })).toHaveAttribute('target', '_blank');
+
+    const toggle = within(footer).getByRole('button', { name: 'Responsáveis técnicos' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(within(footer).queryByText('CRM 143103 SP')).not.toBeVisible();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(within(footer).getByText('CRM 143103 SP')).toBeVisible();
+  });
+
   it('renderiza a tabela comparativa com todas as linhas', () => {
     render(<App />);
     const table = screen.getByRole('table');
