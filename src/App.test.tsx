@@ -1,34 +1,63 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
-import { compareRows, faq, plans } from './data/content';
+import { cardEnterDelay } from './components/PlansSection';
+import { CALC_DEFAULT_LIVES, compareRows, faq, formatBRL, plans } from './data/content';
 
-describe('Página de planos', () => {
-  it('renderiza título e um card por plano com preço e CTA', () => {
+describe('Home', () => {
+  it('hero: título principal e CTA para os planos', () => {
     render(<App />);
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Escolha o plano perfeito para sua empresa' }),
+      screen.getByRole('heading', { level: 1, name: 'Contrate o benefício de saúde do seu time em minutos' }),
     ).toBeInTheDocument();
+    const hero = screen.getByRole('region', { name: /Contrate o benefício/ });
+    expect(within(hero).getByRole('link', { name: 'Contratar agora' })).toHaveAttribute('href', '#planos');
+  });
 
+  it('planos: um card por plano com preço, CTA de compra e benefícios', () => {
+    render(<App />);
     const cards = screen.getAllByRole('article');
     expect(cards).toHaveLength(plans.length);
     plans.forEach((plan, i) => {
-      expect(within(cards[i]).getByText(plan.price)).toBeInTheDocument();
+      expect(within(cards[i]).getByText(formatBRL(plan.priceCents).replace(/\s/g, ' '))).toBeInTheDocument();
+      expect(within(cards[i]).getByRole('link', { name: `Comprar ${plan.name}` })).toBeInTheDocument();
       expect(within(cards[i]).getAllByRole('listitem')).toHaveLength(plan.features.length);
     });
     expect(screen.getByText('Mais completo')).toBeInTheDocument();
   });
 
-  it('cards entram depois do título: centro primeiro, pontas depois', () => {
-    render(<App />);
-    const delays = screen
-      .getAllByRole('article')
-      .map((card) => parseFloat(card.style.getPropertyValue('--enter-delay')));
+  it('cards entram com o card do centro primeiro e as pontas depois', () => {
+    expect(cardEnterDelay(1, 3)).toBeLessThan(cardEnterDelay(0, 3));
+    expect(cardEnterDelay(0, 3)).toBeCloseTo(cardEnterDelay(2, 3));
+  });
 
-    // Título: espera 0.3s + 0.8s de animação → termina em 1.1s; cards começam 0.2s antes.
-    expect(delays[1]).toBeCloseTo(0.9);
-    expect(delays[0]).toBeGreaterThan(delays[1]);
-    expect(delays[2]).toBeCloseTo(delays[0]);
+  it('seções empilhadas: sem matchMedia nada é animado e o conteúdo fica visível', () => {
+    const { container } = render(<App />);
+    expect(container.querySelectorAll('[data-stack-panel]')).toHaveLength(2);
+    container.querySelectorAll<HTMLElement>('[data-stack-panel]').forEach((panel) => {
+      expect(panel.style.transform).toBe('');
+    });
+    expect(container.querySelector('.plans__in')).toHaveClass('reveal--visible');
+  });
+
+  it('calculadora: total = preço por vida × vidas, atualiza com plano e slider', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const calc = screen.getByRole('region', { name: 'Quanto custa para o seu time?' });
+    const [care, premium] = plans;
+
+    const total = () => calc.querySelector('.calc__total')?.textContent ?? '';
+    expect(total()).toContain(formatBRL(care.priceCents * CALC_DEFAULT_LIVES));
+
+    await user.click(within(calc).getByRole('button', { name: premium.name }));
+    expect(within(calc).getByRole('button', { name: premium.name })).toHaveAttribute('aria-pressed', 'true');
+    expect(total()).toContain(formatBRL(premium.priceCents * CALC_DEFAULT_LIVES));
+
+    const slider = within(calc).getByRole('slider', { name: 'Número de vidas' });
+    fireEvent.change(slider, { target: { value: '1' } });
+    expect(total()).toContain(formatBRL(premium.priceCents));
+    expect(within(calc).getByText('1 vida')).toBeInTheDocument();
+    expect(slider).toHaveAttribute('aria-valuetext', '1 vida');
   });
 
   it('mostra o botão flutuante do WhatsApp', () => {
@@ -74,7 +103,7 @@ describe('Página de planos', () => {
 
     expect(first).toHaveAttribute('aria-expanded', 'true');
     expect(second).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByText(faq[0].answer!)).toBeVisible();
+    expect(screen.getByText(faq[0].answer)).toBeVisible();
 
     await user.click(second);
     expect(first).toHaveAttribute('aria-expanded', 'false');

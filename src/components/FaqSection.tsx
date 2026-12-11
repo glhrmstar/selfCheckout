@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { faq, FAQ_FALLBACK_ANSWER } from '../data/content';
+import { faq } from '../data/content';
 import { useInView } from '../hooks/useInView';
 
 export function FaqSection() {
@@ -9,9 +9,9 @@ export function FaqSection() {
   const { ref, inView } = useInView<HTMLDivElement>();
 
   return (
-    <section id="faq" className="section faq" aria-labelledby="faq-title">
-      <div ref={ref} className={`container reveal${inView ? ' reveal--visible' : ''}`}>
-        <h2 id="faq-title" className="section__title">
+    <section id="faq" className="n-sec faq" aria-labelledby="faq-title">
+      <div ref={ref} className={`faq__in reveal${inView ? ' reveal--visible' : ''}`}>
+        <h2 id="faq-title" className="n-h">
           Perguntas frequentes
         </h2>
         <div className="faq__list">
@@ -20,8 +20,8 @@ export function FaqSection() {
             const buttonId = `${baseId}-q${index}`;
             const panelId = `${baseId}-a${index}`;
             return (
-              <div key={item.question} className="faq__item">
-                <h3 className="faq__heading">
+              <div key={item.question} className={`faq__item${isOpen ? ' faq__item--open' : ''}`}>
+                <h4 className="faq__heading">
                   <button
                     id={buttonId}
                     type="button"
@@ -38,7 +38,7 @@ export function FaqSection() {
                       alt=""
                     />
                   </button>
-                </h3>
+                </h4>
                 <div
                   id={panelId}
                   role="region"
@@ -46,7 +46,7 @@ export function FaqSection() {
                   className="faq__answer"
                   hidden={!isOpen}
                 >
-                  <p>{item.answer ?? FAQ_FALLBACK_ANSWER}</p>
+                  <p>{item.answer}</p>
                 </div>
               </div>
             );

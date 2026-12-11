@@ -1,4 +1,4 @@
-/* Tokens extraídos do Figma (Pricing) */
+/* Tokens do site (Figma Pricing + handoff da home nova) */
 :root {
   --color-text: #2d2d2d;
   --color-muted: rgba(0, 0, 0, 0.5);
@@ -10,6 +10,12 @@
   --color-surface-alt: #f8f9fa;
   --color-primary-base: #ff5100;
   --color-tertiary-base: #ed2e98;
+  --color-link: #c52e08;
+  --color-link-hover: #9e2506;
+  --color-peach: #ffefdd;
+  --color-peach-strong: #ffbb87;
+  --color-rust: #b62500;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   --font-body: 'Funnel Display', system-ui, sans-serif;
   --font-heading: 'Inter', system-ui, sans-serif;
@@ -144,6 +150,16 @@ img {
   width: 100%;
 }
 
+.btn--lg {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.btn--xl {
+  min-height: 48px;
+  font-size: 20px;
+}
+
 /* Header */
 .header {
   background: #fff;
@@ -153,9 +169,14 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-6);
   min-height: 64px;
   padding-top: 12px;
   padding-bottom: 12px;
+}
+
+.header__brand {
+  flex: none;
 }
 
 .header__nav {
@@ -163,17 +184,27 @@ img {
   gap: var(--space-6);
   font-weight: 500;
   font-size: 14px;
+  color: #000;
+  white-space: nowrap;
 }
 
 .header__nav a:hover {
   color: var(--color-cta);
 }
 
+.header__cta {
+  flex: none;
+}
+
 .header__menu {
   display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
   background: none;
+  color: var(--color-text);
   cursor: pointer;
 }
 
@@ -204,18 +235,76 @@ img {
   height: 48.24%;
 }
 
-/* Seções */
-.section {
-  padding: 64px 0 120px;
+/* Seções da home (handoff: blocos .n-sec) */
+.n-sec {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 120px var(--gutter);
+  text-align: center;
+  background: #fff;
 }
 
-.section__title {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 48px;
+.n-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.n-h {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 40px;
   line-height: 1.2;
   letter-spacing: -0.011em;
-  text-align: center;
+  color: #000;
+  text-wrap: balance;
+}
+
+.n-sub {
+  max-width: 534px;
+  font-size: 20px;
+  line-height: 1.5;
+  color: rgba(45, 45, 45, 0.5);
+}
+
+.n-help,
+.n-more {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.n-help {
+  color: var(--color-muted);
+}
+
+.n-more {
+  color: #000;
+}
+
+/* Link fica na linha de baixo (como no handoff) */
+.n-help a,
+.n-more a,
+.how__desc a {
+  font-weight: 500;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.n-help a,
+.n-more a {
+  display: block;
+  margin-top: 4px;
+}
+
+.n-help a:hover,
+.n-more a:hover,
+.how__desc a:hover {
+  color: var(--color-link-hover);
 }
 
 /* Aparece gradualmente ao entrar na tela (ver useInView) */
@@ -230,31 +319,14 @@ img {
   transform: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-/* Pricing */
-.pricing .section__title {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 30dvh;
-  margin-bottom: 56px;
-}
-
-/* Text generate effect (palavras surgem com fade + blur) */
+/* Text generate effect (frase surge com fade + blur, subindo) */
 .text-generate__word {
   display: inline-block;
   opacity: 0;
   filter: blur(10px);
   transform: translateY(16px);
   animation-name: text-generate;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-timing-function: var(--ease-out);
   animation-fill-mode: forwards;
 }
 
@@ -266,20 +338,165 @@ img {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .text-generate__word {
-    animation: none;
+/* Seções empilhadas em modo cortina (ver useStackedPanels): o z-index é definido no JS (anterior
+   por cima do seguinte). Fundo opaco e altura mínima de uma tela evitam vãos na revelação. */
+/* A altura do design (--panel-min, definida em cada seção) vale como piso; nunca menos que uma tela. */
+.n-sec[data-stack-panel] {
+  position: relative;
+  min-height: max(var(--panel-min, 0px), 100vh);
+  min-height: max(var(--panel-min, 0px), 100svh);
+}
+
+/* Calculadora: 90% da altura da tela (cresce se o conteúdo não couber). */
+.n-sec.calc {
+  min-height: 90vh;
+  min-height: 90dvh;
+}
+
+/* Hero */
+.hero {
+  justify-content: center;
+  gap: 56px;
+  min-height: 400px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.hero .n-h {
+  color: var(--color-text);
+}
+
+.hero__enter {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fade-up 0.8s var(--ease-out) forwards;
+}
+
+@keyframes fade-up {
+  to {
     opacity: 1;
-    filter: none;
     transform: none;
   }
 }
 
-.pricing__grid {
+/* Faixa visual: quadro fixo de 1440px centralizado, recortado nas laterais */
+.vis {
+  position: relative;
+  height: 500px;
+  overflow: hidden;
+}
+
+.vis__in {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1440px;
+  height: 500px;
+  margin-left: -720px;
+  transform-origin: 50% 0;
+}
+
+/* Usa a propriedade translate (e não transform), para não brigar com o rotate dos selos
+   nem com o translateX(-50%) do celular. */
+.vis__enter {
+  opacity: 0;
+  translate: 0 32px;
+  animation: vis-enter 0.9s var(--ease-out) forwards;
+}
+
+@keyframes vis-enter {
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.vis__tagbox {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vis__tag {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 263px;
+  height: 209px;
+  padding: var(--space-6);
+  border-radius: 24px;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.2;
+  text-align: left;
+  transform: rotate(var(--rotate, 0deg));
+}
+
+.vis__tag--a {
+  background: var(--color-peach-strong);
+  color: #851b00;
+}
+
+.vis__tag--b {
+  background: var(--color-peach);
+  color: #b72702;
+}
+
+.vis__phone {
+  position: absolute;
+  top: -7.5px;
+  left: calc(50% + 11.7px);
+  width: 352px;
+  height: 681px;
+  overflow: hidden;
+  border-radius: 60px;
+  transform: translateX(-50%);
+}
+
+.vis__phone img {
+  position: absolute;
+  top: -5.14%;
+  left: -107.76%;
+  width: 315.68%;
+  max-width: none;
+  height: 122.48%;
+}
+
+.vis__screen {
+  position: absolute;
+  top: 7px;
+  left: 559px;
+  width: 341px;
+  height: 741px;
+  border-radius: 46px;
+  object-fit: cover;
+}
+
+/* Planos */
+.plans {
+  justify-content: center;
+  --panel-min: 1000px;
+  min-height: var(--panel-min);
+}
+
+.plans__in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 56px;
+  width: 100%;
+  max-width: var(--container);
+}
+
+.plans__grid {
   display: grid;
   grid-template-columns: minmax(0, 346fr) minmax(0, 348fr) minmax(0, 346fr);
   gap: var(--space-6);
   align-items: stretch;
+  width: 100%;
+  text-align: left;
 }
 
 .plan-card {
@@ -290,28 +507,17 @@ img {
   background: #fff;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  color: #000;
 }
 
-/* Entrada dos cards: fade + sobe de leve, depois da animação do título */
-.pricing .plan-card {
+/* Entrada dos cards quando a seção aparece: centro primeiro, pontas depois */
+.plans .plan-card {
   opacity: 0;
   transform: translateY(16px);
-  animation: plan-card-enter 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0s) forwards;
 }
 
-@keyframes plan-card-enter {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pricing .plan-card {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
+.plans .reveal--visible .plan-card {
+  animation: fade-up 0.8s var(--ease-out) var(--enter-delay, 0s) forwards;
 }
 
 .plan-card--featured {
@@ -352,10 +558,9 @@ img {
 
 .plan-card__price {
   display: flex;
-  flex-wrap: nowrap;
-  white-space: nowrap;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  column-gap: 10px;
 }
 
 .plan-card__amount {
@@ -367,6 +572,7 @@ img {
 
 .plan-card__suffix {
   color: var(--color-muted);
+  white-space: nowrap;
 }
 
 .plan-card__divider {
@@ -381,7 +587,6 @@ img {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  font-size: 14px;
 }
 
 .feature {
@@ -395,30 +600,280 @@ img {
   margin-top: 4px;
 }
 
-.pricing__help {
-  margin-top: 56px;
-  font-family: var(--font-heading);
-  color: var(--color-muted);
-  text-align: center;
+/* Frase de destaque */
+.statement {
+  justify-content: center;
+  --panel-min: 900px;
+  min-height: var(--panel-min);
+  background: var(--color-cta);
 }
 
-.pricing__help a {
+.statement__text {
+  max-width: 1200px;
+  font-weight: 600;
+  font-size: clamp(48px, 8.4vw, 120px);
+  line-height: 1.2;
+  letter-spacing: -0.011em;
+  color: #fff4e5;
+  text-wrap: balance;
+}
+
+/* Calculadora */
+.calc {
+  justify-content: center;
+  --panel-min: 900px;
+  min-height: var(--panel-min);
+}
+
+.calc__in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 64px;
+  width: 100%;
+}
+
+.calc__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 64px;
+  width: 100%;
+}
+
+.calc__tabs {
+  display: flex;
+  width: 620px;
+  max-width: 100%;
+}
+
+.calc__tabs button {
+  flex: 1 0 0;
+  min-width: 0;
+  height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: var(--color-text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.calc__tabs button:hover {
+  background: #fff7ee;
+}
+
+.calc__tabs button[aria-pressed='true'] {
+  background: var(--color-peach);
+  color: var(--color-rust);
+  font-weight: 700;
+}
+
+.calc__main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.calc__total {
+  font-weight: 700;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -0.011em;
+  color: #000;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 20px;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc__meta i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-text);
+}
+
+.calc__range {
+  width: 359px;
+  max-width: 100%;
+  height: 40px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.calc__range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, #fe491b, #982c10) 0 / var(--progress, 100%) 100% no-repeat, #eaecf0;
+}
+
+.calc__range::-moz-range-track {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, #fe491b, #982c10) 0 / var(--progress, 100%) 100% no-repeat, #eaecf0;
+}
+
+.calc__range::-webkit-slider-thumb {
+  width: 40px;
+  height: 40px;
+  margin-top: -16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface-alt);
+  box-shadow: 0 7px 10.1px 1px rgba(0, 0, 0, 0.25);
+  -webkit-appearance: none;
+}
+
+.calc__range::-moz-range-thumb {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface-alt);
+  box-shadow: 0 7px 10.1px 1px rgba(0, 0, 0, 0.25);
+}
+
+.calc__range:focus-visible {
+  outline: 2px solid var(--color-cta);
+  outline-offset: 4px;
+  border-radius: var(--radius-full);
+}
+
+.calc__note {
+  padding: 10px;
+  color: rgba(45, 45, 45, 0.6);
+}
+
+.calc__cta,
+.how__img .btn {
+  font-weight: 800;
+}
+
+.calc__cta {
+  width: 207px;
+}
+
+/* Como funciona */
+.how {
+  justify-content: center;
+  --panel-min: 900px;
+  min-height: var(--panel-min);
+  text-align: left;
+}
+
+.how__in {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  width: 100%;
+  max-width: 1260px;
+}
+
+.how__steps {
+  display: flex;
+  flex: 0 1 777px;
+  flex-direction: column;
+  gap: 40px;
+  min-width: 0;
+}
+
+.how__steps .n-h {
+  line-height: 1.5;
+}
+
+.how__steps ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how__step {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid rgba(45, 45, 45, 0.2);
+}
+
+.how__step:first-child {
+  padding-top: 0;
+}
+
+.how__step:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.how__n {
+  flex: none;
+  font-size: 40px;
+  line-height: 1.5;
+  color: #000;
+}
+
+.how__title {
+  margin-bottom: 8px;
   font-weight: 500;
-  color: var(--color-cta);
+  font-size: 24px;
+  line-height: 1;
+  color: #000;
 }
 
-.pricing__help a:hover {
-  text-decoration: underline;
+.how__desc {
+  font-size: 20px;
+  line-height: 1.5;
+  color: rgba(45, 45, 45, 0.6);
+}
+
+.how__img {
+  position: relative;
+  flex: none;
+  width: 442px;
+  height: 660px;
+}
+
+.how__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.how__img .btn {
+  position: absolute;
+  left: 44.5px;
+  right: 44.5px;
+  bottom: 37px;
 }
 
 /* Comparativo */
-.compare .section__title {
-  line-height: 1.5;
-  margin-bottom: 56px;
+.compare__in {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 40px;
+  width: 100%;
+  max-width: var(--container);
 }
 
 .compare__scroll {
   position: relative;
+  width: 100%;
   overflow-x: auto;
   /* Rola normalmente (toque, trackpad, teclado), mas sem a barra visível */
   scrollbar-width: none;
@@ -435,6 +890,7 @@ img {
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
+  color: #000;
 }
 
 .compare__table th,
@@ -495,18 +951,27 @@ img {
   background: var(--color-surface-alt);
 }
 
-.faq .section__title {
-  line-height: 1.5;
-  margin-bottom: 40px;
+.faq__in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  width: 100%;
 }
 
 .faq__list {
-  max-width: 896px;
-  margin: 0 auto;
+  width: 896px;
+  max-width: 100%;
+  text-align: left;
 }
 
+/* Figma (Pricing, nó 10:2129): fechado 16px; aberto 24px, com 24px entre pergunta e resposta */
 .faq__item {
   border-bottom: 1px solid var(--color-border);
+  padding: var(--space-4) 0;
+}
+
+.faq__item--open {
   padding: var(--space-6) 0;
 }
 
@@ -524,12 +989,12 @@ img {
   border: 0;
   background: none;
   font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 20px;
+  font-weight: 400;
+  font-size: 24px;
   line-height: 1.5;
   letter-spacing: -0.011em;
   text-align: left;
-  color: var(--color-text);
+  color: #000;
   cursor: pointer;
 }
 
@@ -539,8 +1004,145 @@ img {
 
 .faq__answer {
   padding-top: var(--space-6);
-  font-size: 16px;
+  font-size: 20px;
+  line-height: 1.5;
   color: var(--color-muted);
+}
+
+/* Faixa "Pronto para cuidar do seu time?": 3 linhas em loop, direções alternadas */
+.mq {
+  --mq-size: clamp(56px, 8.4vw, 120px);
+  --mq-gap: calc(var(--mq-size) * 0.55);
+  --mq-duration: 60s;
+  display: flex;
+  align-items: center;
+  height: calc(var(--mq-size) * 5.25);
+  overflow: hidden;
+  background: var(--color-peach);
+}
+
+.mq__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mq-gap);
+  width: 100%;
+}
+
+.mq__row {
+  overflow: hidden;
+}
+
+.mq__track {
+  display: flex;
+  width: max-content;
+  font-weight: 700;
+  font-size: var(--mq-size);
+  line-height: 1;
+  letter-spacing: -0.011em;
+  color: var(--color-rust);
+  white-space: nowrap;
+  will-change: transform;
+  animation: mq-left var(--mq-duration) linear infinite;
+}
+
+.mq__track--right {
+  animation-name: mq-right;
+}
+
+/* Linha do meio começa deslocada, mantendo o desenho em diagonal do handoff */
+.mq__row:nth-child(2) .mq__track {
+  animation-delay: calc(var(--mq-duration) * -0.35);
+}
+
+.mq__row:nth-child(3) .mq__track {
+  animation-delay: calc(var(--mq-duration) * -0.7);
+}
+
+.mq__group {
+  display: flex;
+  flex: none;
+  gap: var(--mq-gap);
+  padding-right: var(--mq-gap);
+}
+
+/* Andam exatamente a largura de um grupo (metade da trilha) e recomeçam sem emenda */
+@keyframes mq-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes mq-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mq__track {
+    animation: none;
+    transform: translateX(-20%);
+  }
+
+  .mq__row:nth-child(2) .mq__track {
+    transform: translateX(-35%);
+  }
+}
+
+/* CTA final */
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  /* Mesma largura de conteúdo da lista da FAQ (896px) */
+  padding: 120px max(var(--gutter), calc((100% - 896px) / 2));
+  background: var(--color-peach);
+}
+
+.cta p {
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.5;
+  letter-spacing: -0.011em;
+  color: var(--color-rust);
+}
+
+.cta .btn {
+  flex: none;
+  min-height: 56px;
+  padding: 0 var(--space-6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .hero__enter,
+  .plans .plan-card,
+  .plans .reveal--visible .plan-card,
+  .vis__enter,
+  .text-generate__word {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    translate: none;
+    transition: none;
+    animation: none;
+  }
+
+  /* O celular depende do translateX(-50%) para centralizar */
+  .vis__phone {
+    transform: translateX(-50%);
+  }
+
+  .calc__tabs button {
+    transition: none;
+  }
 }
 
 /* Footer (mesmo layout de compreagora-a.starbem.app) */
@@ -802,15 +1404,14 @@ img {
   }
 }
 
-/* Responsivo (mobile: frame de 404px no Figma) */
-@media (max-width: 960px) {
-  .header__nav,
-  .header__cta {
+/* Responsivo */
+@media (max-width: 1100px) {
+  .header__nav {
     display: none;
   }
 
   .header__menu {
-    display: block;
+    display: grid;
   }
 
   /* Menu aberto ocupa a tela inteira (cabeçalho com logo e botão de fechar continua no topo) */
@@ -824,34 +1425,191 @@ img {
     overflow-y: auto;
   }
 
+  .header--open .header__cta {
+    display: none;
+  }
+
   .header__mobile {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-4) var(--gutter) var(--space-6);
-    font-weight: 500;
+    padding: 48px var(--gutter) 40px;
   }
 
-  .plan-card__price {
-    flex-wrap: wrap;
+  .header__mobile a {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    height: 96px;
+    border-bottom: 1px solid #d0d5dd;
+    font-size: 24px;
+    line-height: 30px;
+    color: var(--color-text);
   }
 
-  .header__mobile .btn {
-    align-self: flex-start;
+  .header__chevron {
+    color: var(--color-muted);
   }
 
-  /* Comparativo: a área de rolagem vai até a borda direita da tela (sem o recuo do container);
+  .vis {
+    height: 375px;
+  }
+
+  .vis__in {
+    transform: scale(0.75);
+  }
+
+  .how__in {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 777px;
+  }
+
+  .how__img {
+    width: 100%;
+    height: 560px;
+  }
+
+  .how__img .btn {
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: var(--gutter);
+  }
+
+  /* Comparativo: a área de rolagem vai até a borda direita da tela (sem o recuo da seção);
      o padding-right devolve o respiro só no fim da rolagem. */
   .compare__scroll {
+    width: calc(100% + var(--gutter));
     margin-right: calc(var(--gutter) * -1);
     padding-right: var(--gutter);
   }
+}
 
-  .pricing__grid {
+@media (max-width: 960px) {
+  .plans__grid {
     grid-template-columns: minmax(0, 1fr);
     max-width: 480px;
-    margin: 0 auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .header__cta {
+    display: none;
+  }
+
+  .n-sec {
+    padding: 56px var(--gutter);
+  }
+
+  .n-h {
+    font-size: 28px;
+  }
+
+  .n-sub {
+    font-size: 16px;
+  }
+
+  .n-h br,
+  .n-sub br,
+  .cta br {
+    display: none;
+  }
+
+  .hero {
+    gap: var(--space-8);
+    min-height: 0;
+  }
+
+  .vis {
+    height: 280px;
+  }
+
+  .vis__in {
+    transform: scale(0.5);
+  }
+
+  .plans {
+    --panel-min: 0px;
+    min-height: 0;
+  }
+
+  .plans__in {
+    gap: var(--space-8);
+  }
+
+  .plan-card__features {
+    font-size: 15px;
+  }
+
+  .statement {
+    --panel-min: 0px;
+    min-height: 100dvh;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .calc,
+  .how {
+    --panel-min: 0px;
+    min-height: 0;
+  }
+
+  .calc__in,
+  .calc__box {
+    gap: 40px;
+  }
+
+  .calc__tabs button {
+    padding: 0 6px;
+    font-size: 14px;
+  }
+
+  .calc__total {
+    font-size: 44px;
+  }
+
+  .calc__meta {
+    font-size: 16px;
+  }
+
+  .how__step {
+    gap: 20px;
+  }
+
+  .how__n {
+    font-size: 32px;
+  }
+
+  .how__title {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .how__desc {
+    font-size: 16px;
+  }
+
+  .how__img {
+    height: 420px;
+  }
+
+  .faq__question {
+    font-size: 18px;
+  }
+
+  .faq__answer {
+    font-size: 16px;
+  }
+
+  .cta {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 56px var(--gutter);
+  }
+
+  .cta p {
+    font-size: 24px;
   }
 }
 
@@ -881,26 +1639,5 @@ img {
 
   .compare__table .compare__spacer {
     display: none;
-  }
-
-  .pricing__help a {
-    display: block;
-    margin-top: 4px;
-  }
-
-  .section {
-    padding: 48px 0;
-  }
-
-  .compare.section {
-    padding: 120px 0;
-  }
-
-  .section__title {
-    font-size: 32px;
-  }
-
-  .faq .section__title {
-    text-align: left;
   }
 }

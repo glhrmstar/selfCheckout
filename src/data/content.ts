@@ -1,89 +1,107 @@
-// Conteúdo da página, extraído do Figma ("Pricing", node 11:2322).
-// Textos marcados com TODO precisam de validação de Produto/Comercial antes de publicar.
+// Conteúdo da home, a partir do handoff "Self Checkout · Handoff" (artefato claude.ai, home nova).
+// Textos marcados com TODO precisam de validação de Produto/Comercial/Jurídico antes de publicar.
 
-export type PlanCard = {
-  id: string;
+export type PlanId = 'care' | 'premium' | 'mind';
+
+export type Plan = {
+  id: PlanId;
   name: string;
-  price: string;
-  priceSuffix: string;
-  ctaLabel: string;
-  highlight: string;
+  /** Valor por vida no mês, em centavos (evita erro de ponto flutuante na calculadora). */
+  priceCents: number;
   features: string[];
   badge?: string;
   featured?: boolean;
 };
 
-export const plans: PlanCard[] = [
+export const plans: Plan[] = [
   {
     id: 'care',
     name: 'Starbem Care',
-    price: 'R$ 56,90',
-    priceSuffix: 'por vida / mês',
-    ctaLabel: 'Simular Care',
-    highlight: 'Suporte emocional 24h pela Stella',
+    priceCents: 5690,
     features: [
-      '1 consulta / mês com clínico geral',
-      '2 sessões de psicologia / mês',
-      '1 sessão de nutrição / mês',
+      '2 Sessões / mês com Psicologia',
+      '1 Sessão / mês com Nutrição',
+      '1 Consulta / mês com Clínico Geral',
     ],
   },
   {
     id: 'premium',
     name: 'Starbem Premium',
-    price: 'R$ 75,90',
-    priceSuffix: 'por vida / mês',
-    ctaLabel: 'Simular Premium',
-    highlight: 'Suporte emocional 24h pela Stella',
+    priceCents: 7590,
     badge: 'Mais completo',
     featured: true,
     features: [
-      '2 consultas / mês em especialidade médica',
+      '2 Consultas / mês com especialidade médica',
       'Acesso a +16 especialidades médicas',
-      '4 sessões de psicologia / mês',
-      '2 sessões de nutrição / mês',
+      '4 Sessões / mês com Psicologia',
+      '2 Sessões / mês com Nutrição',
       'Exames com preços acessíveis (via parceiro)',
     ],
   },
   {
     id: 'mind',
     name: 'Starbem Mind',
-    price: 'R$ 66,40',
-    priceSuffix: 'por vida / mês',
-    ctaLabel: 'Simular Mind',
-    highlight: 'Suporte emocional 24h pela Stella',
-    features: ['8 sessões de psicologia / mês', '1 sessão de nutrição / mês'],
+    priceCents: 6640,
+    features: ['8 Sessões / mês com Psicologia', '1 Sessão / mês com Nutrição'],
   },
 ];
 
-export type ComparePlan = { id: string; name: string; featured?: boolean };
+export const PLAN_HIGHLIGHT = '24h de suporte emocional Stella';
+export const PRICE_SUFFIX = '/ por vida no mês';
 
-export const comparePlans: ComparePlan[] = [
-  { id: 'care', name: 'Starbem Care' },
-  { id: 'premium', name: 'Starbem Premium', featured: true },
-  { id: 'mind', name: 'Starbem Mind' },
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+export const formatBRL = (cents: number) => brl.format(cents / 100);
+
+// Calculadora
+export const CALC_MIN_LIVES = 1;
+export const CALC_MAX_LIVES = 50;
+export const CALC_DEFAULT_LIVES = 50;
+// TODO(produto): o handoff traz "Você paga por [N] vidas e pode incluir até [N] colaboradores,
+// sem custo adicional." com os números em aberto. A nota fica oculta até a regra ser definida.
+export const CALC_NOTE: string | null = null;
+
+// Selos girados da faixa visual (abaixo do hero).
+export const visualTags = {
+  online: 'Contratação 100% online',
+  card: 'Pague com cartão de crédito',
+  noWaiting: 'Sem carência',
+  // Coerente com a FAQ ("Não há fidelidade", aviso prévio de 60 dias). TODO(jurídico): validar com o contrato.
+  noLockIn: 'Sem fidelidade',
+};
+
+export const steps = [
+  {
+    title: 'Use a calculadora',
+    description: 'Escolha o plano e o número de colaboradores e',
+    link: { label: 'veja o valor na hora.', href: '#calculadora' },
+  },
+  { title: 'Informe o CNPJ e pague no cartão', description: 'Sua empresa já fica cadastrada.' },
+  { title: 'Receba o link de ativação', description: 'Ele é liberado após a aprovação do pagamento.' },
+  {
+    title: 'Seu time começa a usar',
+    description: 'Cada colaborador agenda a primeira consulta no mesmo dia, sem carência.',
+  },
 ];
+
+export type ComparePlan = { id: PlanId; name: string; featured?: boolean };
+
+export const comparePlans: ComparePlan[] = plans.map(({ id, name, featured }) => ({ id, name, featured }));
 
 export type CompareRow = { label: string; values: [string, string, string] };
 
 export const compareRows: CompareRow[] = [
   { label: 'Stella', values: ['24h de Suporte', '24h de Suporte', '24h de Suporte'] },
   { label: 'Psicologia', values: ['2 Sessões / mês', '4 Sessões / mês', '8 Sessões / mês'] },
-  { label: 'Nutrição', values: ['1 Sessão / mês', '2 Sessão / mês', '1 Sessão / mês'] },
+  { label: 'Nutrição', values: ['1 Sessão / mês', '2 Sessões / mês', '1 Sessão / mês'] },
   { label: 'Consultas', values: ['1 Clínico Geral / mês', '+ 16 Especialidades', '-'] },
   { label: 'Exames', values: ['-', 'Melhores preços\n(via parceiro)', '-'] },
 ];
 
-export type FaqItem = { question: string; answer?: string };
+export type FaqItem = { question: string; answer: string };
 
-// TODO(produto/jurídico): o Figma só traz a resposta da primeira pergunta.
-// As demais (prazo, carência, cancelamento, dependentes, pagamento) dependem de
-// política comercial/contratual e não devem ser inventadas.
+// Textos enviados pelo time (dez/2026). TODO(jurídico): validar cancelamento/aviso prévio e
+// dependentes com o contrato antes de publicar.
 export const faq: FaqItem[] = [
-  {
-    question: 'O que é a Starbem?',
-    answer:
-      'A Starbem é um benefício de saúde preventiva e bem-estar: consultas online com médico, psicólogo e nutricionista de +16 especialidades, prescrição digital, Stella IA 24h e exames com desconto em nossa rede parceira. Pode ser oferecido como benefício principal ou como complemento ao plano de saúde da empresa.',
-  },
   {
     question: 'Quanto tempo leva para contratar?',
     answer:
@@ -94,34 +112,60 @@ export const faq: FaqItem[] = [
     answer:
       'Não. Zero carência. O colaborador já pode agendar a primeira consulta no mesmo dia em que recebe o link de ativação.',
   },
-  { question: 'Posso cancelar quando quiser?' },
+  {
+    question: 'Como é calculado o valor?',
+    answer:
+      'O valor é por colaborador, por mês, e varia conforme o plano e o número de colaboradores. Use a calculadora para ver o valor exato para a sua empresa.',
+  },
+  {
+    question: 'Como funciona o pagamento?',
+    answer:
+      'O pagamento é feito exclusivamente via cartão de crédito, com cobrança mensal recorrente. Para cancelar, basta dar aviso prévio de 60 dias.',
+  },
+  {
+    question: 'Posso cancelar quando quiser?',
+    answer: 'Sim. Basta avisar com 60 dias de antecedência. Não há fidelidade.',
+  },
+  {
+    question: 'Como meus colaboradores começam a usar?',
+    answer:
+      'Assim que o pagamento é aprovado, enviamos um email com o link de acesso ao portal do RH onde você poderá cadastrar seus colaboradores. Assim que cadastrados, eles receberão um link para ativação de conta onde já poderão criar seus acessos e agendar a primeira consulta, sem carência.',
+  },
   {
     question: 'Dependentes estão incluídos?',
     answer:
       'Dependentes não estão incluídos automaticamente no plano. Se o colaborador quiser adicionar um dependente, pode fazer isso de forma avulsa, pagando o valor da vida adicional, válido enquanto ele mantiver vínculo ativo com a empresa contratante.',
   },
   {
-    question: 'Como funciona o pagamento?',
-    answer:
-      'O pagamento é feito exclusivamente via cartão de crédito, com cobrança mensal recorrente durante os 6 meses de fidelidade. Ao final desse período, caso não haja cancelamento, a assinatura é renovada automaticamente.',
-  },
-  {
     question: 'E se meu colaborador não usar?',
     answer:
-      'Nós enviamos comunicações e trilhas de ativação para engajar o time. Empresas Starbem têm em média 3x mais adesão que benefícios de saúde tradicionais.',
+      'Enviamos comunicações e trilhas de ativação para te ajudar a engajar o time desde o primeiro dia.',
+  },
+  {
+    question: 'Minha empresa tem mais de 50 colaboradores. E agora?',
+    answer:
+      'Para equipes com 51 ou mais colaboradores, montamos uma proposta sob medida. Fale com um especialista.',
+  },
+  {
+    question: 'O que é a Starbem?',
+    answer:
+      'A Starbem é um benefício de saúde preventiva e bem-estar: consultas online com médico, psicólogo e nutricionista de +16 especialidades, prescrição digital, Stella IA 24h e exames com desconto em nossa rede parceira. Pode ser oferecido como benefício principal ou como complemento ao plano de saúde da empresa.',
   },
 ];
 
-export const FAQ_FALLBACK_ANSWER = 'Fale com um especialista para saber os detalhes.';
-
 export const navLinks = [
   { href: '#planos', label: 'Escolha o plano' },
+  { href: '#calculadora', label: 'Calcule o valor' },
+  { href: '#como-funciona', label: 'Como funciona' },
   { href: '#comparar', label: 'Compare os planos' },
   { href: '#faq', label: 'Perguntas frequentes' },
 ];
 
-// TODO(comercial): definir destino real do CTA "Fale com especialista" e dos botões de compra.
+// TODO(comercial): definir destino real do CTA "Fale com um especialista".
 export const SPECIALIST_URL = '#contato';
+// TODO(produto): o checkout está fora deste escopo. Enquanto não existir, "Comprar"/"Contratar"
+// dos planos e da calculadora levam ao mesmo destino provisório do especialista.
+export const CHECKOUT_URL = SPECIALIST_URL;
 // TODO: trocar pelo link do WhatsApp comercial (https://wa.me/55DDDNUMERO). Enquanto isso, mesmo destino do CTA.
 export const WHATSAPP_URL = SPECIALIST_URL;
 

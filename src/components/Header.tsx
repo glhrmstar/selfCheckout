@@ -1,12 +1,24 @@
 import { useEffect, useState } from 'react';
-import { navLinks, SPECIALIST_URL } from '../data/content';
+import { navLinks } from '../data/content';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { Logo } from './Logo';
+
+const ChevronRight = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" className="header__chevron">
+    <path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const isDesktop = useMediaQuery('(min-width: 961px)');
+  const isDesktop = useMediaQuery('(min-width: 1101px)');
 
   // Fecha o menu se a tela passar para o layout desktop (onde o botão some).
   useEffect(() => {
@@ -31,7 +43,7 @@ export function Header() {
   return (
     <header className={`header${open ? ' header--open' : ''}`}>
       <div className="header__inner container">
-        <a href="#planos" className="header__brand" onClick={close}>
+        <a href="#inicio" className="header__brand" onClick={close}>
           <Logo />
         </a>
 
@@ -43,8 +55,8 @@ export function Header() {
           ))}
         </nav>
 
-        <a className="btn btn--outline btn--sm header__cta" href={SPECIALIST_URL}>
-          Fale com especialista
+        <a className="btn btn--primary btn--sm header__cta" href="#planos">
+          Contratar agora
         </a>
 
         <button
@@ -55,7 +67,7 @@ export function Header() {
           aria-controls="mobile-menu"
           onClick={() => setOpen((v) => !v)}
         >
-          <img src="./assets/icon-menu.svg" width={24} height={24} alt="" />
+          {open ? <CloseIcon /> : <img src="./assets/icon-menu.svg" width={24} height={24} alt="" />}
         </button>
       </div>
 
@@ -64,11 +76,9 @@ export function Header() {
           {navLinks.map((link) => (
             <a key={link.href} href={link.href} onClick={close}>
               {link.label}
+              <ChevronRight />
             </a>
           ))}
-          <a className="btn btn--outline btn--sm" href={SPECIALIST_URL} onClick={close}>
-            Fale com especialista
-          </a>
         </nav>
       )}
     </header>
