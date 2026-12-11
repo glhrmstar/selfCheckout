@@ -3,8 +3,9 @@ import type { CSSProperties } from 'react';
 import { getTextGenerateTotalDuration, TextGenerateEffect } from './TextGenerateEffect';
 
 const TITLE_LINES = ['Escolha o plano perfeito', 'para sua empresa'];
-const TITLE_WORD_DURATION = 0.4;
-const TITLE_WORD_STAGGER = 0.1;
+// Frase inteira aparece de uma vez (stagger 0): todas as palavras animam juntas.
+const TITLE_WORD_DURATION = 0.6;
+const TITLE_WORD_STAGGER = 0;
 // Intervalo (s) entre o card do centro e os das pontas.
 const CARD_STAGGER = 0.2;
 
