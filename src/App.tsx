@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { useStackedPanels } from './hooks/useStackedPanels';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { VisualSection } from './components/VisualSection';
@@ -13,10 +15,13 @@ import { Footer } from './components/Footer';
 import { WhatsAppButton } from './components/WhatsAppButton';
 
 export default function App() {
+  const mainRef = useRef<HTMLElement>(null);
+  useStackedPanels(mainRef);
+
   return (
     <>
       <Header />
-      <main>
+      <main ref={mainRef}>
         <HeroSection />
         <VisualSection />
         <PlansSection />

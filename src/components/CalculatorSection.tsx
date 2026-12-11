@@ -10,14 +10,12 @@ import {
   SPECIALIST_URL,
   type PlanId,
 } from '../data/content';
-import { useInView } from '../hooks/useInView';
 
 const livesLabel = (n: number) => `${n} ${n === 1 ? 'vida' : 'vidas'}`;
 
 export function CalculatorSection() {
   const [planId, setPlanId] = useState<PlanId>('care');
   const [lives, setLives] = useState(CALC_DEFAULT_LIVES);
-  const { ref, inView } = useInView<HTMLDivElement>();
 
   const plan = plans.find((p) => p.id === planId) ?? plans[0];
   const totalCents = plan.priceCents * lives;
@@ -25,7 +23,7 @@ export function CalculatorSection() {
 
   return (
     <section id="calculadora" className="n-sec calc" aria-labelledby="calc-title">
-      <div ref={ref} className={`calc__in reveal${inView ? ' reveal--visible' : ''}`}>
+      <div className="calc__in">
         <h2 id="calc-title" className="sr-only">
           Quanto custa para o seu time?
         </h2>

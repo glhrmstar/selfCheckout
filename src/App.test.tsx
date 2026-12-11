@@ -31,6 +31,15 @@ describe('Home', () => {
     expect(cardEnterDelay(0, 3)).toBeCloseTo(cardEnterDelay(2, 3));
   });
 
+  it('seções empilhadas: sem matchMedia nada é animado e o conteúdo fica visível', () => {
+    const { container } = render(<App />);
+    expect(container.querySelectorAll('[data-stack-panel]')).toHaveLength(2);
+    container.querySelectorAll<HTMLElement>('[data-stack-panel]').forEach((panel) => {
+      expect(panel.style.transform).toBe('');
+    });
+    expect(container.querySelector('.plans__in')).toHaveClass('reveal--visible');
+  });
+
   it('calculadora: total = preço por vida × vidas, atualiza com plano e slider', async () => {
     const user = userEvent.setup();
     render(<App />);

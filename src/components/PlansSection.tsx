@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react';
-import { CHECKOUT_URL, formatBRL, PLAN_HIGHLIGHT, plans, PRICE_SUFFIX, SPECIALIST_URL, type Plan } from '../data/content';
 import { useInView } from '../hooks/useInView';
+import { CHECKOUT_URL, formatBRL, PLAN_HIGHLIGHT, plans, PRICE_SUFFIX, SPECIALIST_URL, type Plan } from '../data/content';
 
-// Intervalo (s) entre o card do centro e os das pontas.
-const CARD_STAGGER = 0.2;
 // Espera (s) depois do título aparecer.
 const CARD_BASE_DELAY = 0.2;
+// Intervalo (s) entre o card do centro e os das pontas.
+const CARD_STAGGER = 0.2;
 
 /** Ordem de entrada: card do centro primeiro, depois os das pontas. */
 export function cardEnterDelay(index: number, total: number) {
@@ -60,7 +60,7 @@ export function PlansSection() {
   const { ref, inView } = useInView<HTMLDivElement>();
 
   return (
-    <section id="planos" className="n-sec plans" aria-labelledby="planos-title">
+    <section id="planos" className="n-sec plans" aria-labelledby="planos-title" data-stack-panel>
       <div ref={ref} className={`plans__in reveal${inView ? ' reveal--visible' : ''}`}>
         <div className="n-head">
           <h2 id="planos-title" className="n-h">

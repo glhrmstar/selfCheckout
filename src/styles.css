@@ -338,6 +338,21 @@ img {
   }
 }
 
+/* Seções empilhadas em modo cortina (ver useStackedPanels): o z-index é definido no JS (anterior
+   por cima do seguinte). Fundo opaco e altura mínima de uma tela evitam vãos na revelação. */
+/* A altura do design (--panel-min, definida em cada seção) vale como piso; nunca menos que uma tela. */
+.n-sec[data-stack-panel] {
+  position: relative;
+  min-height: max(var(--panel-min, 0px), 100vh);
+  min-height: max(var(--panel-min, 0px), 100svh);
+}
+
+/* Calculadora: 90% da altura da tela (cresce se o conteúdo não couber). */
+.n-sec.calc {
+  min-height: 90vh;
+  min-height: 90dvh;
+}
+
 /* Hero */
 .hero {
   justify-content: center;
@@ -379,6 +394,21 @@ img {
   height: 500px;
   margin-left: -720px;
   transform-origin: 50% 0;
+}
+
+/* Usa a propriedade translate (e não transform), para não brigar com o rotate dos selos
+   nem com o translateX(-50%) do celular. */
+.vis__enter {
+  opacity: 0;
+  translate: 0 32px;
+  animation: vis-enter 0.9s var(--ease-out) forwards;
+}
+
+@keyframes vis-enter {
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 .vis__tagbox {
@@ -447,7 +477,8 @@ img {
 /* Planos */
 .plans {
   justify-content: center;
-  min-height: 1000px;
+  --panel-min: 1000px;
+  min-height: var(--panel-min);
 }
 
 .plans__in {
@@ -572,7 +603,8 @@ img {
 /* Frase de destaque */
 .statement {
   justify-content: center;
-  min-height: 900px;
+  --panel-min: 900px;
+  min-height: var(--panel-min);
   background: var(--color-cta);
 }
 
@@ -589,7 +621,8 @@ img {
 /* Calculadora */
 .calc {
   justify-content: center;
-  min-height: 900px;
+  --panel-min: 900px;
+  min-height: var(--panel-min);
 }
 
 .calc__in {
@@ -738,7 +771,8 @@ img {
 /* Como funciona */
 .how {
   justify-content: center;
-  min-height: 900px;
+  --panel-min: 900px;
+  min-height: var(--panel-min);
   text-align: left;
 }
 
@@ -931,8 +965,13 @@ img {
   text-align: left;
 }
 
+/* Figma (Pricing, nó 10:2129): fechado 16px; aberto 24px, com 24px entre pergunta e resposta */
 .faq__item {
   border-bottom: 1px solid var(--color-border);
+  padding: var(--space-4) 0;
+}
+
+.faq__item--open {
   padding: var(--space-6) 0;
 }
 
@@ -970,33 +1009,90 @@ img {
   color: var(--color-muted);
 }
 
-/* Faixa "Pronto para cuidar do seu time?" */
+/* Faixa "Pronto para cuidar do seu time?": 3 linhas em loop, direções alternadas */
 .mq {
-  position: relative;
-  height: 630px;
+  --mq-size: clamp(56px, 8.4vw, 120px);
+  --mq-gap: calc(var(--mq-size) * 0.55);
+  --mq-duration: 60s;
+  display: flex;
+  align-items: center;
+  height: calc(var(--mq-size) * 5.25);
   overflow: hidden;
   background: var(--color-peach);
 }
 
-.mq__in {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 1440px;
-  height: 630px;
-  margin-left: -720px;
+.mq__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mq-gap);
+  width: 100%;
+}
+
+.mq__row {
+  overflow: hidden;
+}
+
+.mq__track {
+  display: flex;
+  width: max-content;
   font-weight: 700;
-  font-size: 120px;
+  font-size: var(--mq-size);
   line-height: 1;
   letter-spacing: -0.011em;
   color: var(--color-rust);
   white-space: nowrap;
-  transform-origin: 50% 0;
+  will-change: transform;
+  animation: mq-left var(--mq-duration) linear infinite;
 }
 
-.mq__in p {
-  position: absolute;
-  transform: translateX(-50%);
+.mq__track--right {
+  animation-name: mq-right;
+}
+
+/* Linha do meio começa deslocada, mantendo o desenho em diagonal do handoff */
+.mq__row:nth-child(2) .mq__track {
+  animation-delay: calc(var(--mq-duration) * -0.35);
+}
+
+.mq__row:nth-child(3) .mq__track {
+  animation-delay: calc(var(--mq-duration) * -0.7);
+}
+
+.mq__group {
+  display: flex;
+  flex: none;
+  gap: var(--mq-gap);
+  padding-right: var(--mq-gap);
+}
+
+/* Andam exatamente a largura de um grupo (metade da trilha) e recomeçam sem emenda */
+@keyframes mq-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes mq-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mq__track {
+    animation: none;
+    transform: translateX(-20%);
+  }
+
+  .mq__row:nth-child(2) .mq__track {
+    transform: translateX(-35%);
+  }
 }
 
 /* CTA final */
@@ -1005,7 +1101,8 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-6);
-  padding: 120px max(var(--gutter), calc((100% - var(--container)) / 2));
+  /* Mesma largura de conteúdo da lista da FAQ (896px) */
+  padding: 120px max(var(--gutter), calc((100% - 896px) / 2));
   background: var(--color-peach);
 }
 
@@ -1019,6 +1116,8 @@ img {
 
 .cta .btn {
   flex: none;
+  min-height: 56px;
+  padding: 0 var(--space-6);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1026,12 +1125,19 @@ img {
   .hero__enter,
   .plans .plan-card,
   .plans .reveal--visible .plan-card,
+  .vis__enter,
   .text-generate__word {
     opacity: 1;
     filter: none;
     transform: none;
+    translate: none;
     transition: none;
     animation: none;
+  }
+
+  /* O celular depende do translateX(-50%) para centralizar */
+  .vis__phone {
+    transform: translateX(-50%);
   }
 
   .calc__tabs button {
@@ -1371,14 +1477,6 @@ img {
     bottom: var(--gutter);
   }
 
-  .mq {
-    height: 473px;
-  }
-
-  .mq__in {
-    transform: scale(0.75);
-  }
-
   /* Comparativo: a área de rolagem vai até a borda direita da tela (sem o recuo da seção);
      o padding-right devolve o respiro só no fim da rolagem. */
   .compare__scroll {
@@ -1432,6 +1530,7 @@ img {
   }
 
   .plans {
+    --panel-min: 0px;
     min-height: 0;
   }
 
@@ -1444,6 +1543,7 @@ img {
   }
 
   .statement {
+    --panel-min: 0px;
     min-height: 100dvh;
     padding-top: 0;
     padding-bottom: 0;
@@ -1451,6 +1551,7 @@ img {
 
   .calc,
   .how {
+    --panel-min: 0px;
     min-height: 0;
   }
 
@@ -1499,14 +1600,6 @@ img {
 
   .faq__answer {
     font-size: 16px;
-  }
-
-  .mq {
-    height: 296px;
-  }
-
-  .mq__in {
-    transform: scale(0.47);
   }
 
   .cta {

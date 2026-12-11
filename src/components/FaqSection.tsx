@@ -20,8 +20,8 @@ export function FaqSection() {
             const buttonId = `${baseId}-q${index}`;
             const panelId = `${baseId}-a${index}`;
             return (
-              <div key={item.question} className="faq__item">
-                <h3 className="faq__heading">
+              <div key={item.question} className={`faq__item${isOpen ? ' faq__item--open' : ''}`}>
+                <h4 className="faq__heading">
                   <button
                     id={buttonId}
                     type="button"
@@ -38,7 +38,7 @@ export function FaqSection() {
                       alt=""
                     />
                   </button>
-                </h3>
+                </h4>
                 <div
                   id={panelId}
                   role="region"
