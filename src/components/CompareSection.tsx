@@ -1,15 +1,21 @@
-import { comparePlans, compareRows, SPECIALIST_URL } from '../data/content';
+import { CHECKOUT_URL, comparePlans, compareRows } from '../data/content';
 import { useInView } from '../hooks/useInView';
 
 export function CompareSection() {
   const { ref, inView } = useInView<HTMLDivElement>();
 
   return (
-    <section id="comparar" className="section compare" aria-labelledby="comparar-title">
-      <div ref={ref} className={`container reveal${inView ? ' reveal--visible' : ''}`}>
-        <h2 id="comparar-title" className="section__title">
-          Compare os planos
-        </h2>
+    <section id="comparar" className="n-sec compare" aria-labelledby="comparar-title">
+      <div ref={ref} className={`compare__in reveal${inView ? ' reveal--visible' : ''}`}>
+        <div className="n-head">
+          <h2 id="comparar-title" className="n-h">
+            Compare os planos
+          </h2>
+          <p className="n-sub">
+            Contrate online, sem carência, e seus <br />
+            colaboradores já podem usar hoje.
+          </p>
+        </div>
         <div className="compare__scroll" tabIndex={0} role="region" aria-labelledby="comparar-title">
           <table className="compare__table">
             <thead>
@@ -20,7 +26,7 @@ export function CompareSection() {
                     <span className="compare__plan">{plan.name}</span>
                     <a
                       className={`btn btn--sm ${plan.featured ? 'btn--primary' : 'btn--outline'}`}
-                      href={SPECIALIST_URL}
+                      href={CHECKOUT_URL}
                       aria-label={`Contratar ${plan.name}`}
                     >
                       Contratar
