@@ -94,7 +94,10 @@ export const compareRows: CompareRow[] = [
   { label: 'Psicologia', values: ['2 Sessões / mês', '4 Sessões / mês', '8 Sessões / mês'] },
   { label: 'Nutrição', values: ['1 Sessão / mês', '2 Sessões / mês', '1 Sessão / mês'] },
   { label: 'Consultas', values: ['1 Clínico Geral / mês', '+ 16 Especialidades', '-'] },
-  { label: 'Exames', values: ['-', 'Melhores preços\n(via parceiro)', '-'] },
+  {
+    label: 'Exames',
+    values: ['Melhores preços\n(via parceiro)', 'Melhores preços\n(via parceiro)', 'Melhores preços\n(via parceiro)'],
+  },
 ];
 
 export type FaqItem = { question: string; answer: string };
