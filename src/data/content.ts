@@ -70,7 +70,7 @@ export const compareRows: CompareRow[] = [
   { label: 'Psicologia', values: ['2 Sessões / mês', '4 Sessões / mês', '8 Sessões / mês'] },
   { label: 'Nutrição', values: ['1 Sessão / mês', '2 Sessão / mês', '1 Sessão / mês'] },
   { label: 'Consultas', values: ['1 Clínico Geral / mês', '+ 16 Especialidades', '-'] },
-  { label: 'Exames', values: ['-', 'Melhores preços (via parceiro)', '-'] },
+  { label: 'Exames', values: ['-', 'Melhores preços\n(via parceiro)', '-'] },
 ];
 
 export type FaqItem = { question: string; answer?: string };
@@ -84,11 +84,32 @@ export const faq: FaqItem[] = [
     answer:
       'A Starbem é um benefício de saúde preventiva e bem-estar: consultas online com médico, psicólogo e nutricionista de +16 especialidades, prescrição digital, Stella IA 24h e exames com desconto em nossa rede parceira. Pode ser oferecido como benefício principal ou como complemento ao plano de saúde da empresa.',
   },
-  { question: 'Quanto tempo leva para contratar?' },
-  { question: 'Tem carência?' },
+  {
+    question: 'Quanto tempo leva para contratar?',
+    answer:
+      'Em média 5 minutos: escolha o plano, informe o CNPJ e o pagamento, e sua empresa já está cadastrada. A ativação da equipe depende da aprovação do pagamento.',
+  },
+  {
+    question: 'Tem carência?',
+    answer:
+      'Não. Zero carência. O colaborador já pode agendar a primeira consulta no mesmo dia em que recebe o link de ativação.',
+  },
   { question: 'Posso cancelar quando quiser?' },
-  { question: 'Dependentes estão incluídos?' },
-  { question: 'Como funciona o pagamento?' },
+  {
+    question: 'Dependentes estão incluídos?',
+    answer:
+      'Dependentes não estão incluídos automaticamente no plano. Se o colaborador quiser adicionar um dependente, pode fazer isso de forma avulsa, pagando o valor da vida adicional, válido enquanto ele mantiver vínculo ativo com a empresa contratante.',
+  },
+  {
+    question: 'Como funciona o pagamento?',
+    answer:
+      'O pagamento é feito exclusivamente via cartão de crédito, com cobrança mensal recorrente durante os 6 meses de fidelidade. Ao final desse período, caso não haja cancelamento, a assinatura é renovada automaticamente.',
+  },
+  {
+    question: 'E se meu colaborador não usar?',
+    answer:
+      'Nós enviamos comunicações e trilhas de ativação para engajar o time. Empresas Starbem têm em média 3x mais adesão que benefícios de saúde tradicionais.',
+  },
 ];
 
 export const FAQ_FALLBACK_ANSWER = 'Fale com um especialista para saber os detalhes.';
@@ -101,3 +122,36 @@ export const navLinks = [
 
 // TODO(comercial): definir destino real do CTA "Fale com especialista" e dos botões de compra.
 export const SPECIALIST_URL = '#contato';
+// TODO: trocar pelo link do WhatsApp comercial (https://wa.me/55DDDNUMERO). Enquanto isso, mesmo destino do CTA.
+export const WHATSAPP_URL = SPECIALIST_URL;
+
+// Rodapé (mesmo conteúdo de compreagora-a.starbem.app)
+export const footerContent = {
+  tagline:
+    'Transformando a saúde mental corporativa através de tecnologia inovadora. Uma ponte entre seu agora e um amanhã melhor para seus colaboradores.',
+  legal: [
+    { label: 'Termos e Condições', href: 'https://starbem.app/termos-de-uso' },
+    { label: 'Aviso de Privacidade', href: 'https://starbem.app/aviso-de-privacidade' },
+  ],
+  responsaveis: [
+    {
+      name: 'Dr. Leandro Rubio Faria',
+      role: 'Médico responsável técnico de medicina e CEO da Starbem',
+      reg: 'CRM 143103 SP',
+    },
+    { name: 'Dra. Ticiana Paiva', role: 'Head de saúde mental', reg: 'CRP 06/97950' },
+    { name: 'Carolina Codicasa', role: 'Head de nutrição', reg: 'CRN 346679 SP' },
+  ],
+  channels: [
+    { icon: 'help', label: 'Ajuda', href: 'https://intercom.help/starbem/pt-BR' },
+    { icon: 'article', label: 'Blog', href: 'https://blog.starbem.app/' },
+    { icon: 'campaign', label: 'Imprensa', href: 'https://viracomunicacao.com.br/' },
+  ],
+  reclameAquiUrl: 'https://www.reclameaqui.com.br/empresa/starbem/',
+  social: {
+    linkedin: 'https://www.linkedin.com/company/starbemsaude/',
+    instagram: 'https://www.instagram.com/starbem.app',
+    appStore: 'https://apps.apple.com/br/app/starbem/id1537879527',
+    googlePlay: 'https://play.google.com/store/apps/details?id=com.br.starbem.app',
+  },
+} as const;

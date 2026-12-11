@@ -1,14 +1,16 @@
 import { useId, useState } from 'react';
 import { faq, FAQ_FALLBACK_ANSWER } from '../data/content';
+import { useInView } from '../hooks/useInView';
 
 export function FaqSection() {
   // Primeiro item aberto, como no Figma.
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const baseId = useId();
+  const { ref, inView } = useInView<HTMLDivElement>();
 
   return (
     <section id="faq" className="section faq" aria-labelledby="faq-title">
-      <div className="container">
+      <div ref={ref} className={`container reveal${inView ? ' reveal--visible' : ''}`}>
         <h2 id="faq-title" className="section__title">
           Perguntas frequentes
         </h2>

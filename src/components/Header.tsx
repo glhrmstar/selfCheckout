@@ -1,13 +1,35 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { navLinks, SPECIALIST_URL } from '../data/content';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { Logo } from './Logo';
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const isDesktop = useMediaQuery('(min-width: 961px)');
+
+  // Fecha o menu se a tela passar para o layout desktop (onde o botão some).
+  useEffect(() => {
+    if (isDesktop) setOpen(false);
+  }, [isDesktop]);
+
+  // Menu em tela cheia: trava a rolagem da página e fecha com Esc.
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
 
   return (
-    <header className="header">
+    <header className={`header${open ? ' header--open' : ''}`}>
       <div className="header__inner container">
         <a href="#planos" className="header__brand" onClick={close}>
           <Logo />

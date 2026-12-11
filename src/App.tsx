@@ -3,6 +3,7 @@ import { PricingSection } from './components/PricingSection';
 import { CompareSection } from './components/CompareSection';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
+import { WhatsAppButton } from './components/WhatsAppButton';
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
         <FaqSection />
       </main>
       <Footer />
+      <WhatsAppButton />
     </>
   );
 }
