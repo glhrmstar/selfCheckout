@@ -68,7 +68,7 @@ export type CompareRow = { label: string; values: [string, string, string] };
 export const compareRows: CompareRow[] = [
   { label: 'Stella', values: ['24h de Suporte', '24h de Suporte', '24h de Suporte'] },
   { label: 'Psicologia', values: ['2 Sessões / mês', '4 Sessões / mês', '8 Sessões / mês'] },
-  { label: 'Nutrição', values: ['1 Sessão / mês', '2 Sessão / mês', '-'] },
+  { label: 'Nutrição', values: ['1 Sessão / mês', '2 Sessão / mês', '1 Sessão / mês'] },
   { label: 'Consultas', values: ['1 Clínico Geral / mês', '+ 16 Especialidades', '-'] },
   { label: 'Exames', values: ['-', 'Melhores preços (via parceiro)', '-'] },
 ];

@@ -34,8 +34,6 @@ public/assets/         # SVGs e imagem exportados do Figma
 
 Itens que vêm do próprio design e precisam de validação (marcados com `TODO` no código):
 
-- **Starbem Mind × Nutrição**: o card traz "1 sessão de nutrição / mês", mas a tabela comparativa
-  do Figma mostra "-" para Mind em Nutrição. Confirmar qual está certo.
 - **FAQ**: o Figma só traz a resposta de "O que é a Starbem?". As demais (prazo, carência,
   cancelamento, dependentes, pagamento) mostram um texto genérico até Produto/Jurídico definirem.
 - **CTAs**: todos apontam para `#contato` (`SPECIALIST_URL`), ainda sem destino real.
