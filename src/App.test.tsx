@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
+import { livesRange } from './components/CalculatorSection';
 import { cardEnterDelay } from './components/PlansSection';
 import { CALC_DEFAULT_LIVES, compareRows, faq, formatBRL, plans } from './data/content';
 
@@ -56,8 +57,36 @@ describe('Home', () => {
     const slider = within(calc).getByRole('slider', { name: 'Número de vidas' });
     fireEvent.change(slider, { target: { value: '1' } });
     expect(total()).toContain(formatBRL(premium.priceCents));
-    expect(within(calc).getByText('1 vida')).toBeInTheDocument();
+    expect(calc.querySelector('.calc__meta')).toHaveTextContent('5-10 vidas');
     expect(slider).toHaveAttribute('aria-valuetext', '1 vida');
+  });
+
+  it('calculadora: tooltip da faixa aparece só ao mover o slider', () => {
+    vi.useFakeTimers();
+    try {
+      render(<App />);
+      const calc = screen.getByRole('region', { name: 'Quanto custa para o seu time?' });
+      const tip = calc.querySelector('.calc__tip');
+      expect(tip).not.toHaveClass('calc__tip--visible');
+
+      fireEvent.change(within(calc).getByRole('slider', { name: 'Número de vidas' }), { target: { value: '23' } });
+      expect(tip).toHaveClass('calc__tip--visible');
+      expect(tip).toHaveTextContent('21-25 vidas');
+      expect(calc.querySelector('.calc__meta')).toHaveClass('calc__meta--hidden');
+
+      act(() => vi.advanceTimersByTime(1000));
+      expect(tip).not.toHaveClass('calc__tip--visible');
+      expect(calc.querySelector('.calc__meta')).not.toHaveClass('calc__meta--hidden');
+      expect(calc.querySelector('.calc__meta')).toHaveTextContent('21-25 vidas');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('livesRange: faixas de 5-10 até 46-50', () => {
+    expect([1, 5, 10, 11, 15, 16, 40, 41, 46, 50].map(livesRange)).toEqual([
+      '5-10', '5-10', '5-10', '11-15', '11-15', '16-20', '36-40', '41-45', '46-50', '46-50',
+    ]);
   });
 
   it('mostra o botão flutuante do WhatsApp', () => {

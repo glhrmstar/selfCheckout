@@ -55,10 +55,10 @@ export const formatBRL = (cents: number) => brl.format(cents / 100);
 // Calculadora
 export const CALC_MIN_LIVES = 1;
 export const CALC_MAX_LIVES = 50;
-export const CALC_DEFAULT_LIVES = 50;
-// TODO(produto): o handoff traz "Você paga por [N] vidas e pode incluir até [N] colaboradores,
-// sem custo adicional." com os números em aberto. A nota fica oculta até a regra ser definida.
-export const CALC_NOTE: string | null = null;
+export const CALC_DEFAULT_LIVES = 30; // faixa 26-30
+// TODO(produto/comercial): texto do handoff mantido literal, com [N], até a regra ser definida
+// (quantas vidas são cobradas e até quantos colaboradores entram sem custo em cada faixa).
+export const CALC_NOTE = ['Você paga por [N] vidas e pode incluir até [N]', 'colaboradores, sem custo adicional.'] as const;
 
 // Selos girados da faixa visual (abaixo do hero).
 export const visualTags = {
@@ -94,7 +94,10 @@ export const compareRows: CompareRow[] = [
   { label: 'Psicologia', values: ['2 Sessões / mês', '4 Sessões / mês', '8 Sessões / mês'] },
   { label: 'Nutrição', values: ['1 Sessão / mês', '2 Sessões / mês', '1 Sessão / mês'] },
   { label: 'Consultas', values: ['1 Clínico Geral / mês', '+ 16 Especialidades', '-'] },
-  { label: 'Exames', values: ['-', 'Melhores preços\n(via parceiro)', '-'] },
+  {
+    label: 'Exames',
+    values: ['Melhores preços\n(via parceiro)', 'Melhores preços\n(via parceiro)', 'Melhores preços\n(via parceiro)'],
+  },
 ];
 
 export type FaqItem = { question: string; answer: string };
