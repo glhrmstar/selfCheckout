@@ -25,8 +25,8 @@ describe('Página de planos', () => {
       .getAllByRole('article')
       .map((card) => parseFloat(card.style.getPropertyValue('--enter-delay')));
 
-    // Título: frase inteira de uma vez, 0.6s de duração → termina em 0.6s.
-    expect(delays[1]).toBeCloseTo(0.6);
+    // Título: espera 0.3s + 0.8s de animação → termina em 1.1s; cards começam 0.2s antes.
+    expect(delays[1]).toBeCloseTo(0.9);
     expect(delays[0]).toBeGreaterThan(delays[1]);
     expect(delays[2]).toBeCloseTo(delays[0]);
   });

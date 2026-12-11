@@ -3,17 +3,20 @@ import type { CSSProperties } from 'react';
 import { getTextGenerateTotalDuration, TextGenerateEffect } from './TextGenerateEffect';
 
 const TITLE_LINES = ['Escolha o plano perfeito', 'para sua empresa'];
-// Frase inteira aparece de uma vez (stagger 0): todas as palavras animam juntas.
-const TITLE_WORD_DURATION = 0.6;
+// Frase inteira aparece de uma vez (stagger 0), sobe de baixo para cima, após uma espera inicial.
+const TITLE_DELAY = 0.3;
+const TITLE_WORD_DURATION = 0.8;
 const TITLE_WORD_STAGGER = 0;
+// Os cards começam um pouco antes do título terminar, para a entrada ser contínua.
+const CARD_OVERLAP = 0.2;
 // Intervalo (s) entre o card do centro e os das pontas.
 const CARD_STAGGER = 0.2;
 
-// Os cards entram depois que o título termina: primeiro o do centro, depois os das pontas.
+// Ordem: título → card do centro → cards das pontas.
 function cardEnterDelay(index: number, total: number) {
-  const titleEnd = getTextGenerateTotalDuration(TITLE_LINES, TITLE_WORD_DURATION, TITLE_WORD_STAGGER);
+  const titleEnd = getTextGenerateTotalDuration(TITLE_LINES, TITLE_WORD_DURATION, TITLE_WORD_STAGGER, TITLE_DELAY);
   const distanceFromCenter = Math.abs(index - (total - 1) / 2);
-  return titleEnd + Math.ceil(distanceFromCenter) * CARD_STAGGER;
+  return titleEnd - CARD_OVERLAP + Math.ceil(distanceFromCenter) * CARD_STAGGER;
 }
 
 function Card({ plan, enterDelay }: { plan: PlanCard; enterDelay: number }) {
@@ -68,6 +71,7 @@ export function PricingSection() {
             lines={TITLE_LINES}
             duration={TITLE_WORD_DURATION}
             stagger={TITLE_WORD_STAGGER}
+            delay={TITLE_DELAY}
           />
         </h1>
         <div className="pricing__grid">
