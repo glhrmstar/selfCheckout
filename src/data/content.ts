@@ -13,52 +13,45 @@ export type PlanCard = {
   featured?: boolean;
 };
 
-// TODO(produto): no Figma os 3 cards se chamam "Starbem Care" e o card do meio repete benefícios.
-// A tabela comparativa usa Care / Premium / Mind. Confirmar nomes, preços e benefícios.
 export const plans: PlanCard[] = [
   {
     id: 'care',
     name: 'Starbem Care',
     price: 'R$ 56,90',
-    priceSuffix: '/ por vida no mês',
-    ctaLabel: 'Comprar Starbem Care',
-    highlight: '24h de suporte emocional Stella',
+    priceSuffix: 'por vida / mês',
+    ctaLabel: 'Simular Care',
+    highlight: 'Suporte emocional 24h pela Stella',
     features: [
-      '2 Sessões / mês com Psicologia',
-      '1 Sessão / mês com Nutrição',
-      '1 Consulta / mês com Clínico Geral',
+      '1 consulta / mês com clínico geral',
+      '2 sessões de psicologia / mês',
+      '1 sessão de nutrição / mês',
     ],
   },
   {
     id: 'premium',
-    name: 'Starbem Care',
+    name: 'Starbem Premium',
     price: 'R$ 75,90',
-    priceSuffix: '/ por vida no mês',
-    ctaLabel: 'Comprar Starbem Care',
-    highlight: '24h de suporte emocional Stella',
+    priceSuffix: 'por vida / mês',
+    ctaLabel: 'Simular Premium',
+    highlight: 'Suporte emocional 24h pela Stella',
     badge: 'Mais completo',
     featured: true,
     features: [
-      '1 Consulta / mês com Clínico Geral',
-      '1 Consulta / mês com Clínico Geral',
-      '2 Sessões / mês com Psicologia',
-      '2 Sessões / mês com Psicologia',
-      '1 Sessão / mês com Nutrição',
-      '1 Sessão / mês com Nutrição',
+      '2 consultas / mês em especialidade médica',
+      'Acesso a +16 especialidades médicas',
+      '4 sessões de psicologia / mês',
+      '2 sessões de nutrição / mês',
+      'Exames com preços acessíveis (via parceiro)',
     ],
   },
   {
     id: 'mind',
-    name: 'Starbem Care',
+    name: 'Starbem Mind',
     price: 'R$ 66,40',
-    priceSuffix: '/ por vida no mês',
-    ctaLabel: 'Comprar Starbem Care',
-    highlight: '24h de suporte emocional Stella',
-    features: [
-      '1 Consulta / mês com Clínico Geral',
-      '2 Sessões / mês com Psicologia',
-      '1 Sessão / mês com Nutrição',
-    ],
+    priceSuffix: 'por vida / mês',
+    ctaLabel: 'Simular Mind',
+    highlight: 'Suporte emocional 24h pela Stella',
+    features: ['8 sessões de psicologia / mês', '1 sessão de nutrição / mês'],
   },
 ];
 

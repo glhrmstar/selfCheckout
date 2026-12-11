@@ -34,11 +34,8 @@ public/assets/         # SVGs e imagem exportados do Figma
 
 Itens que vêm do próprio design e precisam de validação (marcados com `TODO` no código):
 
-- **Nomes dos cards**: os 3 cards se chamam "Starbem Care" e o CTA é sempre "Comprar Starbem Care",
-  mas a tabela comparativa usa Care / Premium / Mind. Os preços dos cards também não estão
-  associados explicitamente a cada plano.
-- **Benefícios duplicados** no card "Mais completo" (Clínico Geral, Psicologia e Nutrição aparecem 2x).
-- **"/ por vida no mês"**: confirmar a copy (provavelmente "por vida/mês").
+- **Starbem Mind × Nutrição**: o card traz "1 sessão de nutrição / mês", mas a tabela comparativa
+  do Figma mostra "-" para Mind em Nutrição. Confirmar qual está certo.
 - **FAQ**: o Figma só traz a resposta de "O que é a Starbem?". As demais (prazo, carência,
   cancelamento, dependentes, pagamento) mostram um texto genérico até Produto/Jurídico definirem.
 - **CTAs**: todos apontam para `#contato` (`SPECIALIST_URL`), ainda sem destino real.
