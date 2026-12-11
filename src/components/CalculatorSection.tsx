@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useInView } from '../hooks/useInView';
 import {
   CALC_DEFAULT_LIVES,
   CALC_MAX_LIVES,
@@ -10,6 +11,11 @@ import {
   SPECIALIST_URL,
   type PlanId,
 } from '../data/content';
+
+// Entrada gradual (s): espera inicial e intervalo entre os blocos da calculadora.
+const STEP_BASE_DELAY = 0.1;
+const STEP_STAGGER = 0.15;
+const stepStyle = (i: number) => ({ '--enter-delay': `${STEP_BASE_DELAY + i * STEP_STAGGER}s` }) as CSSProperties;
 
 const livesLabel = (n: number) => `${n} ${n === 1 ? 'vida' : 'vidas'}`;
 
@@ -32,6 +38,7 @@ export function livesRange(n: number): string {
 }
 
 export function CalculatorSection() {
+  const { ref: revealRef, inView } = useInView<HTMLDivElement>();
   const [planId, setPlanId] = useState<PlanId>('care');
   const [lives, setLives] = useState(CALC_DEFAULT_LIVES);
   const [tipVisible, setTipVisible] = useState(false);
@@ -74,12 +81,12 @@ export function CalculatorSection() {
 
   return (
     <section id="calculadora" className="n-sec calc" aria-labelledby="calc-title">
-      <div className="calc__in">
+      <div ref={revealRef} className={`calc__in${inView ? ' reveal--visible' : ''}`}>
         <h2 id="calc-title" className="sr-only">
           Quanto custa para o seu time?
         </h2>
         <div className="calc__box">
-          <div className="calc__tabs" role="group" aria-label="Plano">
+          <div className="calc__tabs calc__step" style={stepStyle(0)} role="group" aria-label="Plano">
             {plans.map((p) => (
               <button key={p.id} type="button" aria-pressed={p.id === planId} onClick={() => setPlanId(p.id)}>
                 {p.name}
@@ -87,7 +94,7 @@ export function CalculatorSection() {
             ))}
           </div>
 
-          <div className="calc__main">
+          <div className="calc__main calc__step" style={stepStyle(1)}>
             <p className="calc__total" aria-live="polite" aria-atomic="true">
               {formatBRL(totalCents)}
               <br />
@@ -96,7 +103,7 @@ export function CalculatorSection() {
           </div>
 
           {/* Figma: vidas, slider e nota formam um bloco com 16px entre os itens. */}
-          <div className="calc__group">
+          <div className="calc__group calc__step" style={stepStyle(2)}>
             {/* A pílula percorre a largura do texto que ela oculta. */}
             <div className="calc__meta-wrap" style={{ '--ratio': progress / 100 } as CSSProperties}>
               <p className={`calc__meta${tipVisible ? ' calc__meta--hidden' : ''}`}>
@@ -133,11 +140,11 @@ export function CalculatorSection() {
             </p>
           </div>
 
-          <a className="btn btn--primary btn--lg calc__cta" href={CHECKOUT_URL}>
+          <a className="btn btn--primary btn--lg calc__cta calc__step" style={stepStyle(3)} href={CHECKOUT_URL}>
             Contratar agora
           </a>
         </div>
-        <p className="n-more">
+        <p className="n-more calc__step" style={stepStyle(4)}>
           Tem mais de {CALC_MAX_LIVES} colaboradores?
           <br />
           <a href={SPECIALIST_URL}>Fale com um especialista</a>

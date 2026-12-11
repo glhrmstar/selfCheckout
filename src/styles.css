@@ -340,17 +340,37 @@ img {
 
 /* Seções empilhadas em modo cortina (ver useStackedPanels): o z-index é definido no JS (anterior
    por cima do seguinte). Fundo opaco e altura mínima de uma tela evitam vãos na revelação. */
-/* A altura do design (--panel-min, definida em cada seção) vale como piso; nunca menos que uma tela. */
+/*
+ * Painéis da cortina: Planos com 70% da tela (cresce se o conteúdo não couber).
+ * A frase (painel revelado) fica com 1 tela inteira, para não sobrar vão na transição.
+ */
 .n-sec[data-stack-panel] {
   position: relative;
-  min-height: max(var(--panel-min, 0px), 100vh);
-  min-height: max(var(--panel-min, 0px), 100svh);
+  min-height: 70vh;
+  min-height: 70dvh;
 }
 
-/* Calculadora: 90% da altura da tela (cresce se o conteúdo não couber). */
-.n-sec.calc {
-  min-height: 90vh;
-  min-height: 90dvh;
+.n-sec.statement {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Planos, calculadora, Como funciona, Compare os planos e FAQ: 56px em cima e embaixo
+   (as demais seções seguem 120px no desktop). */
+.n-sec.plans,
+.n-sec.calc,
+.n-sec.how,
+.n-sec.compare,
+.n-sec.faq {
+  padding-top: 56px;
+  padding-bottom: 56px;
+}
+
+/* Calculadora e Como funciona sem altura mínima: a altura é a do conteúdo, para o espaço entre
+   essas seções e Compare os planos ser só o padding (56 + 56 = 112px). */
+.n-sec.calc,
+.n-sec.how {
+  min-height: 0;
 }
 
 /* Hero */
@@ -444,41 +464,101 @@ img {
   color: #b72702;
 }
 
-.vis__phone {
+.vis__device {
+  /* Tela 341×741 + borda preta (8px) + aro metálico (4px). Centro alinhado ao layout anterior. */
+  --metal: linear-gradient(135deg, #f1f2f4 0%, #a4a7ac 28%, #e2e3e6 52%, #8d9095 78%, #d3d5d8 100%);
   position: absolute;
-  top: -7.5px;
-  left: calc(50% + 11.7px);
-  width: 352px;
-  height: 681px;
-  overflow: hidden;
-  border-radius: 60px;
+  top: -6px;
+  left: calc(50% + 10px);
+  width: 365px;
+  height: 765px;
+  padding: 4px;
+  border-radius: 64px;
+  background: var(--metal);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+    0 2px 4px rgba(0, 0, 0, 0.12),
+    0 32px 64px -16px rgba(133, 27, 0, 0.35);
   transform: translateX(-50%);
 }
 
-.vis__phone img {
-  position: absolute;
-  top: -5.14%;
-  left: -107.76%;
-  width: 315.68%;
-  max-width: none;
-  height: 122.48%;
+.vis__bezel {
+  position: relative;
+  height: 100%;
+  padding: 8px;
+  border-radius: 60px;
+  background: #0b0b0c;
+  box-shadow: inset 0 0 0 1.5px #2a2a2d;
 }
 
 .vis__screen {
-  position: absolute;
-  top: 7px;
-  left: 559px;
-  width: 341px;
-  height: 741px;
-  border-radius: 46px;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 52px;
   object-fit: cover;
+  object-position: top;
+}
+
+/* Reflexo sutil no vidro */
+.vis__bezel::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 52px;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 32%);
+  pointer-events: none;
+}
+
+.vis__island {
+  position: absolute;
+  top: 19px;
+  left: 50%;
+  width: 108px;
+  height: 31px;
+  border-radius: var(--radius-full);
+  background: #000;
+  transform: translateX(-50%);
+}
+
+.vis__btn {
+  position: absolute;
+  width: 4px;
+  background: var(--metal);
+}
+
+.vis__btn--action,
+.vis__btn--vol-up,
+.vis__btn--vol-down {
+  left: -3px;
+  border-radius: 2px 0 0 2px;
+}
+
+.vis__btn--action {
+  top: 150px;
+  height: 30px;
+}
+
+.vis__btn--vol-up {
+  top: 205px;
+  height: 58px;
+}
+
+.vis__btn--vol-down {
+  top: 275px;
+  height: 58px;
+}
+
+.vis__btn--power {
+  top: 230px;
+  right: -3px;
+  height: 92px;
+  border-radius: 0 2px 2px 0;
 }
 
 /* Planos */
 .plans {
   justify-content: center;
-  --panel-min: 1000px;
-  min-height: var(--panel-min);
 }
 
 .plans__in {
@@ -587,6 +667,12 @@ img {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  font-size: 14px;
+}
+
+/* Ícone centralizado na 1ª linha de 14px × 1.5 = 21px */
+.plan-card__features .feature img {
+  margin-top: 2.5px;
 }
 
 .feature {
@@ -603,8 +689,6 @@ img {
 /* Frase de destaque */
 .statement {
   justify-content: center;
-  --panel-min: 900px;
-  min-height: var(--panel-min);
   background: var(--color-cta);
 }
 
@@ -621,8 +705,6 @@ img {
 /* Calculadora */
 .calc {
   justify-content: center;
-  --panel-min: 900px;
-  min-height: var(--panel-min);
 }
 
 .calc__in {
@@ -679,6 +761,25 @@ img {
 /* "Tem mais de 50 colaboradores?" mais afastado da calculadora (48px do gap + 32px = 80px). */
 .calc__in > .n-more {
   margin-top: 32px;
+}
+
+/* Entrada gradual: abas, total, bloco do slider, CTA e link entram em sequência. */
+.calc__step {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(32px);
+}
+
+.calc__in.reveal--visible .calc__step {
+  animation: calc-step-in 0.9s var(--ease-out) var(--enter-delay, 0s) forwards;
+}
+
+@keyframes calc-step-in {
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
 }
 
 .calc__group {
@@ -845,8 +946,6 @@ img {
 /* Como funciona */
 .how {
   justify-content: center;
-  --panel-min: 900px;
-  min-height: var(--panel-min);
   text-align: left;
 }
 
@@ -1222,6 +1321,8 @@ img {
   .hero__enter,
   .plans .plan-card,
   .plans .reveal--visible .plan-card,
+  .calc__step,
+  .calc__in.reveal--visible .calc__step,
   .vis__enter,
   .text-generate__word {
     opacity: 1;
@@ -1233,7 +1334,7 @@ img {
   }
 
   /* O celular depende do translateX(-50%) para centralizar */
-  .vis__phone {
+  .vis__device {
     transform: translateX(-50%);
   }
 
@@ -1626,30 +1727,13 @@ img {
     transform: scale(0.5);
   }
 
-  .plans {
-    --panel-min: 0px;
-    min-height: 0;
-  }
-
   .plans__in {
     gap: var(--space-8);
   }
 
-  .plan-card__features {
-    font-size: 15px;
-  }
-
   .statement {
-    --panel-min: 0px;
-    min-height: 100dvh;
     padding-top: 0;
     padding-bottom: 0;
-  }
-
-  .calc,
-  .how {
-    --panel-min: 0px;
-    min-height: 0;
   }
 
   .calc__in {

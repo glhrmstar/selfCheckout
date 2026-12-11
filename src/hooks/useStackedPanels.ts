@@ -11,7 +11,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
  * easing). Assim ele parece parado no topo, e o anterior (z-index maior) passa por cima.
  *
  * - Não altera o layout (só transform): âncoras como #calculadora continuam certas.
- * - Painéis têm altura mínima de uma tela (CSS), para não sobrar vão durante a revelação.
+ * - O painel revelado precisa ter pelo menos uma tela (CSS), para não sobrar vão durante a revelação.
+ *   O primeiro painel (Planos) pode ser menor: ele só sai da tela.
  * - Com "reduzir movimento" (ou sem matchMedia, como no jsdom) nada é animado.
  */
 export function useStackedPanels(containerRef: RefObject<HTMLElement | null>) {
