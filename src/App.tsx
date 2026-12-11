@@ -30,8 +30,11 @@ export default function App() {
         <HowItWorksSection />
         <CompareSection />
         <FaqSection />
-        <MarqueeSection />
-        <CtaSection />
+        {/* Faixa em loop + CTA final dividem exatamente uma tela (100dvh). */}
+        <div className="closing">
+          <MarqueeSection />
+          <CtaSection />
+        </div>
       </main>
       <Footer />
       <WhatsAppButton />

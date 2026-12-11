@@ -1083,14 +1083,37 @@ img {
   color: var(--color-muted);
 }
 
+/*
+ * Fechamento: faixa em loop + CTA final ocupam exatamente uma tela.
+ * O CTA mantém a altura natural; a faixa preenche o resto.
+ */
+.closing {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--color-peach);
+}
+
+.closing > .cta {
+  flex: none;
+}
+
 /* Faixa "Pronto para cuidar do seu time?": 3 linhas em loop, direções alternadas */
 .mq {
-  --mq-size: clamp(56px, 8.4vw, 120px);
+  /*
+   * A faixa é um container de altura: a fonte acompanha a largura (8.4vw) mas também
+   * cabe na altura disponível (3 linhas + 2 gaps = 4,1× a fonte; 20cqh deixa folga).
+   * --mq-size só é resolvido nos filhos, onde cqh se refere a este container.
+   */
+  --mq-size: clamp(40px, min(8.4vw, 20cqh), 120px);
   --mq-gap: calc(var(--mq-size) * 0.55);
   --mq-duration: 60s;
+  container-type: size;
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
-  height: calc(var(--mq-size) * 5.25);
+  min-height: 0;
   overflow: hidden;
   background: var(--color-peach);
 }
