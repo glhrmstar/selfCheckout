@@ -1141,22 +1141,24 @@ img {
 }
 
 .faq__list {
-  width: 896px;
-  max-width: 100%;
+  width: 100%;
+  max-width: 600px;
   text-align: left;
 }
 
-/* Figma (Pricing, nó 10:2129): fechado 16px; aberto 24px, com 24px entre pergunta e resposta */
+/* Pergunta: 4px de padding do item + 16px de margem do título (20px em cima e embaixo).
+   Aberto: 16px entre pergunta e resposta (margem do título) e 24px abaixo da resposta. */
 .faq__item {
   border-bottom: 1px solid var(--color-border);
-  padding: var(--space-4) 0;
+  padding: var(--space-1) 0;
 }
 
 .faq__item--open {
-  padding: var(--space-6) 0;
+  padding: var(--space-1) 0 var(--space-6);
 }
 
 .faq__heading {
+  margin: 16px 0;
   font-size: inherit;
 }
 
@@ -1170,8 +1172,8 @@ img {
   border: 0;
   background: none;
   font-family: var(--font-body);
-  font-weight: 400;
-  font-size: 24px;
+  font-weight: 600;
+  font-size: 16px;
   line-height: 1.5;
   letter-spacing: -0.011em;
   text-align: left;
@@ -1184,10 +1186,10 @@ img {
 }
 
 .faq__answer {
-  padding-top: var(--space-6);
-  font-size: 20px;
+  font-size: 16px;
   line-height: 1.5;
-  color: var(--color-muted);
+  font-weight: 400;
+  color: #000;
 }
 
 /*
@@ -1791,14 +1793,6 @@ img {
 
   .how__img {
     height: 420px;
-  }
-
-  .faq__question {
-    font-size: 18px;
-  }
-
-  .faq__answer {
-    font-size: 16px;
   }
 
   .cta {
