@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useInView } from '../hooks/useInView';
 import {
-  CALC_DEFAULT_LIVES,
+  CALC_BANDS,
+  CALC_DEFAULT_BAND,
   CALC_MAX_LIVES,
-  CALC_MIN_LIVES,
-  CALC_NOTE,
+  calcNote,
   CHECKOUT_URL,
   formatBRL,
   plans,
@@ -17,30 +17,34 @@ const STEP_BASE_DELAY = 0.1;
 const STEP_STAGGER = 0.15;
 const stepStyle = (i: number) => ({ '--enter-delay': `${STEP_BASE_DELAY + i * STEP_STAGGER}s` }) as CSSProperties;
 
-const livesLabel = (n: number) => `${n} ${n === 1 ? 'vida' : 'vidas'}`;
-
 /** Tempo (ms) que o tooltip da faixa fica visível após o último movimento do slider. */
 const TIP_HIDE_DELAY = 900;
 
-/**
- * Faixa de vidas da tabela de preços: 5-10, 11-15, ..., 46-50.
- * Valores abaixo de 5 caem na primeira faixa (5-10).
- */
-export function livesBand(n: number): { min: number; max: number } {
-  if (n <= 10) return { min: 5, max: 10 };
-  const max = Math.ceil(n / 5) * 5;
-  return { min: max - 4, max };
-}
+/** Rótulo da faixa: "5 a 10", "11 a 15", ... */
+export const bandRange = (index: number) => {
+  const { min, max } = CALC_BANDS[index];
+  return `${min} a ${max}`;
+};
 
-export function livesRange(n: number): string {
-  const { min, max } = livesBand(n);
-  return `${min}-${max}`;
-}
+const pct = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+/** Selo de desconto da faixa ("2,5% OFF"); null na faixa de preço cheio. */
+export const bandDiscount = (index: number) => {
+  const { discountPct } = CALC_BANDS[index];
+  return discountPct > 0 ? `${pct.format(discountPct)}% OFF` : null;
+};
+
+/** Total mensal da faixa: cobra-se o mínimo de vidas da faixa (ver calcNote). */
+export const bandTotalCents = (index: number, planId: PlanId) => {
+  const band = CALC_BANDS[index];
+  return band.priceCents[planId] * band.min;
+};
+
+const LAST_BAND = CALC_BANDS.length - 1;
 
 export function CalculatorSection() {
   const { ref: revealRef, inView } = useInView<HTMLDivElement>();
   const [planId, setPlanId] = useState<PlanId>('care');
-  const [lives, setLives] = useState(CALC_DEFAULT_LIVES);
+  const [bandIndex, setBandIndex] = useState(CALC_DEFAULT_BAND);
   const [tipVisible, setTipVisible] = useState(false);
   const hideTimer = useRef<number | undefined>(undefined);
 
@@ -58,8 +62,8 @@ export function CalculatorSection() {
     hideTimer.current = window.setTimeout(() => setTipVisible(false), TIP_HIDE_DELAY);
   };
 
-  const handleLivesChange = (value: number) => {
-    setLives(value);
+  const handleBandChange = (value: number) => {
+    setBandIndex(value);
     showTip();
     // Durante o arraste a pílula fica fixa; some só depois de soltar.
     if (!dragging.current) scheduleHide();
@@ -75,9 +79,12 @@ export function CalculatorSection() {
     scheduleHide();
   };
 
-  const plan = plans.find((p) => p.id === planId) ?? plans[0];
-  const totalCents = plan.priceCents * lives;
-  const progress = ((lives - CALC_MIN_LIVES) / (CALC_MAX_LIVES - CALC_MIN_LIVES)) * 100;
+  const band = CALC_BANDS[bandIndex];
+  const range = bandRange(bandIndex);
+  const totalCents = bandTotalCents(bandIndex, planId);
+  const progress = (bandIndex / LAST_BAND) * 100;
+  const note = calcNote(band);
+  const discount = bandDiscount(bandIndex);
 
   return (
     <section id="calculadora" className="n-sec calc" aria-labelledby="calc-title">
@@ -107,12 +114,18 @@ export function CalculatorSection() {
             {/* A pílula percorre a largura do texto que ela oculta. */}
             <div className="calc__meta-wrap" style={{ '--ratio': progress / 100 } as CSSProperties}>
               <p className={`calc__meta${tipVisible ? ' calc__meta--hidden' : ''}`}>
-                <span>{livesRange(lives)} vidas</span>
+                <span>{range} vidas</span>
                 <i aria-hidden="true" />
-                <span>{formatBRL(plan.priceCents)} por vida no mês</span>
+                {discount && (
+                  <>
+                    <span className="calc__off">{discount}</span>
+                    <i aria-hidden="true" />
+                  </>
+                )}
+                <span>{formatBRL(band.priceCents[planId])} por vida no mês</span>
               </p>
               <span className={`calc__tip${tipVisible ? ' calc__tip--visible' : ''}`} aria-hidden="true">
-                {livesRange(lives)} vidas
+                {range} vidas
               </span>
             </div>
 
@@ -120,13 +133,13 @@ export function CalculatorSection() {
               <input
                 className="calc__range"
                 type="range"
-                min={CALC_MIN_LIVES}
-                max={CALC_MAX_LIVES}
+                min={0}
+                max={LAST_BAND}
                 step={1}
-                value={lives}
+                value={bandIndex}
                 aria-label="Número de vidas"
-                aria-valuetext={livesLabel(lives)}
-                onChange={(e) => handleLivesChange(Number(e.target.value))}
+                aria-valuetext={`${band.min} a ${band.max} vidas`}
+                onChange={(e) => handleBandChange(Number(e.target.value))}
                 onPointerDown={handlePointerDown}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
@@ -134,9 +147,9 @@ export function CalculatorSection() {
             </div>
 
             <p className="calc__note">
-              {CALC_NOTE[0]}
+              {note[0]}
               <br />
-              {CALC_NOTE[1]}
+              {note[1]}
             </p>
           </div>
 

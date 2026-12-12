@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
-import { livesRange } from './components/CalculatorSection';
+import { bandDiscount, bandRange, bandTotalCents } from './components/CalculatorSection';
 import { cardEnterDelay } from './components/PlansSection';
-import { CALC_DEFAULT_LIVES, compareRows, faq, formatBRL, plans } from './data/content';
+import { CALC_BANDS, CALC_DEFAULT_BAND, compareRows, faq, formatBRL, plans } from './data/content';
 
 describe('Home', () => {
   it('hero: título principal e CTA para os planos', () => {
@@ -45,20 +45,27 @@ describe('Home', () => {
     const user = userEvent.setup();
     render(<App />);
     const calc = screen.getByRole('region', { name: 'Quanto custa para o seu time?' });
-    const [care, premium] = plans;
+    const [, premium] = plans;
 
     const total = () => calc.querySelector('.calc__total')?.textContent ?? '';
-    expect(total()).toContain(formatBRL(care.priceCents * CALC_DEFAULT_LIVES));
+    // Faixa padrão 26-30: Care R$ 55,70 × 26 vidas.
+    expect(total()).toContain(formatBRL(5570 * 26));
+    expect(calc.querySelector('.calc__off')).toHaveTextContent('7% OFF');
 
     await user.click(within(calc).getByRole('button', { name: premium.name }));
     expect(within(calc).getByRole('button', { name: premium.name })).toHaveAttribute('aria-pressed', 'true');
-    expect(total()).toContain(formatBRL(premium.priceCents * CALC_DEFAULT_LIVES));
+    expect(total()).toContain(formatBRL(bandTotalCents(CALC_DEFAULT_BAND, premium.id)));
 
     const slider = within(calc).getByRole('slider', { name: 'Número de vidas' });
-    fireEvent.change(slider, { target: { value: '1' } });
-    expect(total()).toContain(formatBRL(premium.priceCents));
-    expect(calc.querySelector('.calc__meta')).toHaveTextContent('5-10 vidas');
-    expect(slider).toHaveAttribute('aria-valuetext', '1 vida');
+    expect(slider).toHaveAttribute('max', '8');
+    fireEvent.change(slider, { target: { value: '0' } });
+    // 5-10, Premium cheio: R$ 79,90 × 5.
+    expect(total()).toContain(formatBRL(7990 * 5));
+    expect(calc.querySelector('.calc__meta')).toHaveTextContent('5 a 10 vidas');
+    expect(calc.querySelector('.calc__off')).toBeNull();
+    expect(calc.querySelector('.calc__meta')).toHaveTextContent(formatBRL(7990).replace(/\s/g, ' '));
+    expect(calc.querySelector('.calc__note')).toHaveTextContent('Você paga por 5 vidas e pode incluir até 5');
+    expect(slider).toHaveAttribute('aria-valuetext', '5 a 10 vidas');
   });
 
   it('calculadora: tooltip da faixa aparece só ao mover o slider', () => {
@@ -69,24 +76,28 @@ describe('Home', () => {
       const tip = calc.querySelector('.calc__tip');
       expect(tip).not.toHaveClass('calc__tip--visible');
 
-      fireEvent.change(within(calc).getByRole('slider', { name: 'Número de vidas' }), { target: { value: '23' } });
+      fireEvent.change(within(calc).getByRole('slider', { name: 'Número de vidas' }), { target: { value: '3' } });
       expect(tip).toHaveClass('calc__tip--visible');
-      expect(tip).toHaveTextContent('21-25 vidas');
+      expect(tip).toHaveTextContent('21 a 25 vidas');
       expect(calc.querySelector('.calc__meta')).toHaveClass('calc__meta--hidden');
 
       act(() => vi.advanceTimersByTime(1000));
       expect(tip).not.toHaveClass('calc__tip--visible');
       expect(calc.querySelector('.calc__meta')).not.toHaveClass('calc__meta--hidden');
-      expect(calc.querySelector('.calc__meta')).toHaveTextContent('21-25 vidas');
+      expect(calc.querySelector('.calc__meta')).toHaveTextContent('21 a 25 vidas');
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it('livesRange: faixas de 5-10 até 46-50', () => {
-    expect([1, 5, 10, 11, 15, 16, 40, 41, 46, 50].map(livesRange)).toEqual([
-      '5-10', '5-10', '5-10', '11-15', '11-15', '16-20', '36-40', '41-45', '46-50', '46-50',
+  it('faixas: 9 opções de 5 a 10 até 46 a 50, contíguas, com desconto', () => {
+    expect(CALC_BANDS.map((_, i) => bandRange(i))).toEqual([
+      '5 a 10', '11 a 15', '16 a 20', '21 a 25', '26 a 30', '31 a 35', '36 a 40', '41 a 45', '46 a 50',
     ]);
+    expect(CALC_BANDS.map((_, i) => bandDiscount(i))).toEqual([
+      null, '2,5% OFF', '5% OFF', '6% OFF', '7% OFF', '8% OFF', '9% OFF', '10% OFF', '10% OFF',
+    ]);
+    CALC_BANDS.slice(1).forEach((band, i) => expect(band.min).toBe(CALC_BANDS[i].max + 1));
   });
 
   it('mostra o botão flutuante do WhatsApp', () => {

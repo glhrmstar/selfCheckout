@@ -7,6 +7,7 @@
   --color-cta-hover: #e83f12;
   --color-featured: #ff9015;
   --color-badge: #0f9600;
+  --color-success: #006c00;
   --color-surface-alt: #f8f9fa;
   --color-primary-base: #ff5100;
   --color-tertiary-base: #ed2e98;
@@ -286,8 +287,7 @@ img {
 
 /* Link fica na linha de baixo (como no handoff) */
 .n-help a,
-.n-more a,
-.how__desc a {
+.n-more a {
   font-weight: 500;
   color: var(--color-link);
   text-decoration: underline;
@@ -302,8 +302,7 @@ img {
 }
 
 .n-help a:hover,
-.n-more a:hover,
-.how__desc a:hover {
+.n-more a:hover {
   color: var(--color-link-hover);
 }
 
@@ -567,7 +566,9 @@ img {
   align-items: center;
   gap: 56px;
   width: 100%;
-  max-width: var(--container);
+  /* Mais largo que o container padrão (1088px): cards de ~378px, com 24px de padding, para o
+     benefício mais longo (~322px com ícone) caber em uma linha. */
+  max-width: 1184px;
 }
 
 .plans__grid {
@@ -811,9 +812,16 @@ img {
   align-items: center;
   gap: var(--space-3);
   font-size: 20px;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+/* Selo de desconto da faixa (Figma: SemiBold, verde). */
+.calc__off {
+  font-weight: 600;
+  color: var(--color-success);
 }
 
 .calc__meta i {
@@ -930,7 +938,7 @@ img {
 .calc__note {
   /* A quebra de linha vem do <br> do texto; sem max-width para não quebrar de novo. */
   padding: 10px;
-  color: rgba(45, 45, 45, 0.6);
+  color: #000;
   text-align: center;
 }
 
@@ -1758,6 +1766,9 @@ img {
   }
 
   .calc__meta {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 8px;
     font-size: 16px;
   }
 
