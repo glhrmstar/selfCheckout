@@ -6,7 +6,7 @@ export type PlanId = 'care' | 'premium' | 'mind';
 export type Plan = {
   id: PlanId;
   name: string;
-  /** Valor por vida no mês, em centavos (evita erro de ponto flutuante na calculadora). */
+  /** Valor base por vida no mês (preço cheio, faixa 5 a 10), em centavos. */
   priceCents: number;
   features: string[];
   badge?: string;
@@ -17,7 +17,7 @@ export const plans: Plan[] = [
   {
     id: 'care',
     name: 'Starbem Care',
-    priceCents: 5690,
+    priceCents: 5990,
     features: [
       '2 Sessões / mês com Psicologia',
       '1 Sessão / mês com Nutrição',
@@ -27,7 +27,7 @@ export const plans: Plan[] = [
   {
     id: 'premium',
     name: 'Starbem Premium',
-    priceCents: 7590,
+    priceCents: 7990,
     badge: 'Mais completo',
     featured: true,
     features: [
@@ -41,7 +41,7 @@ export const plans: Plan[] = [
   {
     id: 'mind',
     name: 'Starbem Mind',
-    priceCents: 6640,
+    priceCents: 6990,
     features: ['8 Sessões / mês com Psicologia', '1 Sessão / mês com Nutrição'],
   },
 ];
@@ -53,12 +53,33 @@ const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' 
 export const formatBRL = (cents: number) => brl.format(cents / 100);
 
 // Calculadora
-export const CALC_MIN_LIVES = 1;
-export const CALC_MAX_LIVES = 50;
-export const CALC_DEFAULT_LIVES = 30; // faixa 26-30
-// TODO(produto/comercial): texto do handoff mantido literal, com [N], até a regra ser definida
-// (quantas vidas são cobradas e até quantos colaboradores entram sem custo em cada faixa).
-export const CALC_NOTE = ['Você paga por [N] vidas e pode incluir até [N]', 'colaboradores, sem custo adicional.'] as const;
+export type LivesBand = {
+  min: number;
+  max: number;
+  /** Desconto sobre a 1ª faixa, em %; 0 = preço cheio. */
+  discountPct: number;
+  /** Valor por vida no mês nesta faixa, em centavos. */
+  priceCents: Record<PlanId, number>;
+};
+
+// Tabela de preços por faixa de vidas (desconto progressivo sobre a 1ª faixa; 41-45 e 46-50 iguais).
+export const CALC_BANDS: LivesBand[] = [
+  { min: 5, max: 10, discountPct: 0, priceCents: { care: 5990, premium: 7990, mind: 6990 } },
+  { min: 11, max: 15, discountPct: 2.5, priceCents: { care: 5840, premium: 7790, mind: 6815 } },
+  { min: 16, max: 20, discountPct: 5, priceCents: { care: 5690, premium: 7590, mind: 6640 } },
+  { min: 21, max: 25, discountPct: 6, priceCents: { care: 5630, premium: 7510, mind: 6570 } },
+  { min: 26, max: 30, discountPct: 7, priceCents: { care: 5570, premium: 7430, mind: 6500 } },
+  { min: 31, max: 35, discountPct: 8, priceCents: { care: 5510, premium: 7350, mind: 6430 } },
+  { min: 36, max: 40, discountPct: 9, priceCents: { care: 5450, premium: 7270, mind: 6360 } },
+  { min: 41, max: 45, discountPct: 10, priceCents: { care: 5390, premium: 7190, mind: 6290 } },
+  { min: 46, max: 50, discountPct: 10, priceCents: { care: 5390, premium: 7190, mind: 6290 } },
+];
+export const CALC_MAX_LIVES = CALC_BANDS[CALC_BANDS.length - 1].max;
+export const CALC_DEFAULT_BAND = 4; // faixa 26-30
+// TODO(produto/comercial): regra não consta na tabela de preços — hoje cobra-se o mínimo da faixa
+// e o restante até o máximo entra sem custo. Validar antes de publicar.
+export const calcNote = (band: LivesBand) =>
+  [`Você paga por ${band.min} vidas e pode incluir até ${band.max - band.min}`, 'colaboradores, sem custo adicional.'] as const;
 
 // Selos girados da faixa visual (abaixo do hero).
 export const visualTags = {
@@ -72,8 +93,7 @@ export const visualTags = {
 export const steps = [
   {
     title: 'Use a calculadora',
-    description: 'Escolha o plano e o número de colaboradores e',
-    link: { label: 'veja o valor na hora.', href: '#calculadora' },
+    description: 'Escolha o plano e o número de colaboradores e veja o valor na hora.',
   },
   { title: 'Informe o CNPJ e pague no cartão', description: 'Sua empresa já fica cadastrada.' },
   { title: 'Receba o link de ativação', description: 'Ele é liberado após a aprovação do pagamento.' },
