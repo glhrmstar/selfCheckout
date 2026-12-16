@@ -1640,6 +1640,9 @@ img {
 
 @media (max-width: 760px) {
   .vis {
+    height: 80vh;
+    height: 80dvh;
+    min-height: 480px;
     padding-top: 56px;
   }
 
