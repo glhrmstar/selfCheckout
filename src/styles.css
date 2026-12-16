@@ -1318,6 +1318,12 @@ img {
     max-width: 777px;
   }
 
+  /* Em coluna, o flex-basis de 777px (largura no desktop) viraria altura e abriria um vão
+     entre o último passo e a imagem. */
+  .how__steps {
+    flex: none;
+  }
+
   .how__img {
     width: 100%;
     height: 560px;
@@ -1431,6 +1437,11 @@ img {
     gap: var(--space-8);
   }
 
+  .header .logo {
+    width: 122px;
+    height: 32px;
+  }
+
   .plans__in > .n-help {
     margin-top: 0;
   }
@@ -1497,9 +1508,8 @@ img {
     min-height: 90dvh;
   }
 
-  /* Imagem mais perto dos passos no mobile (desktop: 40px) */
-  .how__in {
-    gap: var(--space-4);
+  .how__steps .n-h {
+    text-align: left;
   }
 
   .how__step {
