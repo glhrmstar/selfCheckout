@@ -177,14 +177,29 @@ img {
 .header__nav {
   display: flex;
   gap: var(--space-6);
-  font-weight: 500;
+  font-weight: 400;
   font-size: 14px;
   color: #000;
   white-space: nowrap;
 }
 
-.header__nav a:hover {
-  color: var(--color-cta);
+.header__nav a {
+  display: inline-grid;
+  justify-items: center;
+}
+
+/* Reserva a largura do texto em semibold, para os itens não se moverem no hover */
+.header__nav a::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  font-weight: 600;
+  visibility: hidden;
+}
+
+.header__nav a:hover,
+.header__nav a:focus-visible {
+  font-weight: 600;
 }
 
 .header__cta {
