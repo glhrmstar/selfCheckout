@@ -211,7 +211,6 @@ export const faq: FaqItem[] = [
 // desktop: aparece também na barra do topo (no menu mobile aparecem todos).
 export const navLinks = [
   { href: '#planos', label: 'Escolha o plano', desktop: true },
-  { href: '#planos', label: 'Calcule o valor', desktop: false },
   { href: '#como-funciona', label: 'Como funciona', desktop: false },
   { href: '#comparar', label: 'Compare os planos', desktop: true },
   { href: '#faq', label: 'Perguntas frequentes', desktop: true },
