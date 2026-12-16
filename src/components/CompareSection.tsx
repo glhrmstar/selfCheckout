@@ -5,7 +5,7 @@ export function CompareSection() {
   const { ref, inView } = useInView<HTMLDivElement>();
 
   return (
-    <section id="comparar" className="n-sec compare" aria-labelledby="comparar-title">
+    <section id="comparar" className="n-sec compare" aria-labelledby="comparar-title" data-stack-panel>
       <div ref={ref} className={`compare__in reveal${inView ? ' reveal--visible' : ''}`}>
         <div className="n-head">
           <h2 id="comparar-title" className="n-h">

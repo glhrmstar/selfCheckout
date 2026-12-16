@@ -52,7 +52,7 @@ export const PRICE_SUFFIX = '/ por vida no mês';
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 export const formatBRL = (cents: number) => brl.format(cents / 100);
 
-// Calculadora
+// Faixas de vidas (seletor da seção de planos)
 export type LivesBand = {
   min: number;
   max: number;
@@ -63,7 +63,7 @@ export type LivesBand = {
 };
 
 // Tabela de preços por faixa de vidas (desconto progressivo sobre a 1ª faixa; 41-45 e 46-50 iguais).
-export const CALC_BANDS: LivesBand[] = [
+export const LIVES_BANDS: LivesBand[] = [
   { min: 5, max: 10, discountPct: 0, priceCents: { care: 5990, premium: 7990, mind: 6990 } },
   { min: 11, max: 15, discountPct: 2.5, priceCents: { care: 5840, premium: 7790, mind: 6815 } },
   { min: 16, max: 20, discountPct: 5, priceCents: { care: 5690, premium: 7590, mind: 6640 } },
@@ -74,26 +74,58 @@ export const CALC_BANDS: LivesBand[] = [
   { min: 41, max: 45, discountPct: 10, priceCents: { care: 5390, premium: 7190, mind: 6290 } },
   { min: 46, max: 50, discountPct: 10, priceCents: { care: 5390, premium: 7190, mind: 6290 } },
 ];
-export const CALC_MAX_LIVES = CALC_BANDS[CALC_BANDS.length - 1].max;
-export const CALC_DEFAULT_BAND = 4; // faixa 26-30
-// TODO(produto/comercial): regra não consta na tabela de preços — hoje cobra-se o mínimo da faixa
-// e o restante até o máximo entra sem custo. Validar antes de publicar.
-export const calcNote = (band: LivesBand) =>
-  [`Você paga por ${band.min} vidas e pode incluir até ${band.max - band.min}`, 'colaboradores, sem custo adicional.'] as const;
+export const LIVES_MAX = LIVES_BANDS[LIVES_BANDS.length - 1].max;
+/** Faixa inicial do seletor: 21 a 25 vidas (a mesma do handoff). */
+export const DEFAULT_BAND_INDEX = 3;
 
-// Selos girados da faixa visual (abaixo do hero).
-export const visualTags = {
-  online: 'Contratação 100% online',
-  card: 'Pague com cartão de crédito',
-  noWaiting: 'Sem carência',
-  // Coerente com a FAQ ("Não há fidelidade", aviso prévio de 60 dias). TODO(jurídico): validar com o contrato.
-  noLockIn: 'Sem fidelidade',
+/** Rótulo da faixa: "5 a 10", "11 a 15", ... */
+export const bandRange = (index: number) => {
+  const { min, max } = LIVES_BANDS[index];
+  return `${min} a ${max}`;
 };
 
-export const steps = [
+const pct = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+/** Desconto da faixa ("2,5% de desconto"); null na faixa de preço cheio. */
+export const bandDiscount = (index: number) => {
+  const { discountPct } = LIVES_BANDS[index];
+  return discountPct > 0 ? `${pct.format(discountPct)}% de desconto` : null;
+};
+
+/** Total mensal do plano na faixa: cobra-se o mínimo de vidas da faixa (ver bandNote). */
+export const bandTotalCents = (index: number, planId: PlanId) => {
+  const band = LIVES_BANDS[index];
+  return band.priceCents[planId] * band.min;
+};
+
+// TODO(produto/comercial): regra não consta na tabela de preços — hoje cobra-se o mínimo da faixa
+// e o restante até o máximo entra sem custo. Validar antes de publicar.
+export const bandNote = (index: number) => {
+  const { min, max } = LIVES_BANDS[index];
+  return `Você paga por ${min} vidas e pode incluir até ${max - min} colaboradores, sem custo adicional.`;
+};
+
+// Selos do hero. "Sem fidelidade" segue a FAQ ("Não há fidelidade", aviso prévio de 60 dias).
+// TODO(jurídico): validar "Sem fidelidade" com o contrato.
+export const heroChips = [
+  ['Contratação 100% online', 'Pague com o cartão de crédito'],
+  ['Sem carência', 'Sem fidelidade'],
+] as const;
+
+export const STATEMENT = 'O benefício que seus colaboradores merecem';
+
+export type Step = {
+  title: string;
+  description: string;
+  /** Trecho final da descrição que vira link para os planos. */
+  linkText?: string;
+};
+
+export const steps: Step[] = [
   {
+    // TODO(produto): título do handoff; a calculadora virou o seletor de vidas dos planos.
     title: 'Use a calculadora',
-    description: 'Escolha o plano e o número de colaboradores e veja o valor na hora.',
+    description: 'Escolha o plano e o número de colaboradores e',
+    linkText: 'veja o valor na hora.',
   },
   { title: 'Informe o CNPJ e pague no cartão', description: 'Sua empresa já fica cadastrada.' },
   { title: 'Receba o link de ativação', description: 'Ele é liberado após a aprovação do pagamento.' },
@@ -138,7 +170,7 @@ export const faq: FaqItem[] = [
   {
     question: 'Como é calculado o valor?',
     answer:
-      'O valor é por colaborador, por mês, e varia conforme o plano e o número de colaboradores. Use a calculadora para ver o valor exato para a sua empresa.',
+      'O valor é por colaborador, por mês, e varia conforme o plano e o número de colaboradores. Escolha a faixa de vidas na seção de planos para ver o valor exato para a sua empresa.',
   },
   {
     question: 'Como funciona o pagamento?',
@@ -176,18 +208,19 @@ export const faq: FaqItem[] = [
   },
 ];
 
+// desktop: aparece também na barra do topo (no menu mobile aparecem todos).
 export const navLinks = [
-  { href: '#planos', label: 'Escolha o plano' },
-  { href: '#calculadora', label: 'Calcule o valor' },
-  { href: '#como-funciona', label: 'Como funciona' },
-  { href: '#comparar', label: 'Compare os planos' },
-  { href: '#faq', label: 'Perguntas frequentes' },
+  { href: '#planos', label: 'Escolha o plano', desktop: true },
+  { href: '#planos', label: 'Calcule o valor', desktop: false },
+  { href: '#como-funciona', label: 'Como funciona', desktop: false },
+  { href: '#comparar', label: 'Compare os planos', desktop: true },
+  { href: '#faq', label: 'Perguntas frequentes', desktop: true },
 ];
 
 // TODO(comercial): definir destino real do CTA "Fale com um especialista".
 export const SPECIALIST_URL = '#contato';
-// TODO(produto): o checkout está fora deste escopo. Enquanto não existir, "Comprar"/"Contratar"
-// dos planos e da calculadora levam ao mesmo destino provisório do especialista.
+// TODO(produto): o checkout está fora deste escopo. Enquanto não existir, "Contratar"
+// dos planos e do comparativo levam ao mesmo destino provisório do especialista.
 export const CHECKOUT_URL = SPECIALIST_URL;
 // TODO: trocar pelo link do WhatsApp comercial (https://wa.me/55DDDNUMERO). Enquanto isso, mesmo destino do CTA.
 export const WHATSAPP_URL = SPECIALIST_URL;

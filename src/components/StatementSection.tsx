@@ -1,3 +1,4 @@
+import { STATEMENT } from '../data/content';
 import { useInView } from '../hooks/useInView';
 
 export function StatementSection() {
@@ -5,7 +6,7 @@ export function StatementSection() {
   return (
     <section className="n-sec statement" data-stack-panel>
       <p ref={ref} className={`statement__text reveal${inView ? ' reveal--visible' : ''}`}>
-        Cuidar da saúde nunca foi tão simples.
+        {STATEMENT}
       </p>
     </section>
   );

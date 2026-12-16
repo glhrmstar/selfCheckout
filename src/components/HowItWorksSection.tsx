@@ -19,7 +19,15 @@ export function HowItWorksSection() {
                 </span>
                 <div>
                   <h3 className="how__title">{step.title}</h3>
-                  <p className="how__desc">{step.description}</p>
+                  <p className="how__desc">
+                    {step.description}
+                    {step.linkText && (
+                      <>
+                        {' '}
+                        <a href="#planos">{step.linkText}</a>
+                      </>
+                    )}
+                  </p>
                 </div>
               </li>
             ))}

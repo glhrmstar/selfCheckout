@@ -290,9 +290,6 @@ img {
 .n-more a {
   font-weight: 500;
   color: var(--color-link);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
 }
 
 .n-help a,
@@ -354,10 +351,8 @@ img {
   min-height: 100dvh;
 }
 
-/* Planos, calculadora, Como funciona, Compare os planos e FAQ: 56px em cima e embaixo
-   (as demais seções seguem 120px no desktop). */
-.n-sec.plans,
-.n-sec.calc,
+/* Como funciona, Compare os planos e FAQ: 56px em cima e embaixo
+   (Planos usa 64px; as demais seções seguem 120px no desktop). */
 .n-sec.how,
 .n-sec.compare,
 .n-sec.faq {
@@ -365,24 +360,87 @@ img {
   padding-bottom: 56px;
 }
 
-/* Calculadora e Como funciona sem altura mínima: a altura é a do conteúdo, para o espaço entre
-   essas seções e Compare os planos ser só o padding (56 + 56 = 112px). */
-.n-sec.calc,
+/* Como funciona sem altura mínima: a altura é a do conteúdo, para o espaço até
+   Compare os planos ser só o padding (56 + 56 = 112px). */
 .n-sec.how {
   min-height: 0;
 }
 
-/* Hero */
-.hero {
-  justify-content: center;
+/* Hero: texto à esquerda, quadro visual à direita (handoff, Figma 10:1949) */
+.n-sec.hero {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
   gap: 56px;
-  min-height: 400px;
-  padding-top: 0;
-  padding-bottom: 0;
+  padding-left: max(var(--gutter), calc((100% - var(--container)) / 2));
+  padding-right: max(var(--gutter), calc((100% - var(--container)) / 2));
+  text-align: left;
+}
+
+/* Hero e Planos ficam por cima dos painéis da cortina (z-index 1 e 2, ver useStackedPanels): a
+   frase laranja começa deslocada uma tela para cima e, como o comparativo tem menos de uma tela,
+   a borda dela apareceria acima dele. O fundo branco dessas seções a cobre. */
+.hero,
+.plans {
+  position: relative;
+  z-index: 3;
+}
+
+.hero__txt {
+  display: flex;
+  flex: 0 1 584px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 56px;
+  min-width: 0;
+}
+
+.hero .n-head {
+  align-items: flex-start;
 }
 
 .hero .n-h {
+  font-size: 48px;
+  line-height: 120%;
   color: var(--color-text);
+}
+
+.hero .n-sub {
+  max-width: none;
+  color: #000;
+}
+
+.hero__chips {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hero__chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.hero__chip {
+  padding: 12px var(--space-4);
+  border-radius: var(--radius-full);
+  background: #f1f1f1;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+/* Placeholder do handoff até a arte final */
+.hero__vis {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 508px;
+  border-radius: 24px;
+  background: var(--color-peach);
 }
 
 .hero__enter {
@@ -398,196 +456,136 @@ img {
   }
 }
 
-/* Faixa visual: quadro fixo de 1440px centralizado, recortado nas laterais */
-.vis {
-  position: relative;
-  height: 500px;
-  overflow: hidden;
-}
-
-.vis__in {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 1440px;
-  height: 500px;
-  margin-left: -720px;
-  transform-origin: 50% 0;
-}
-
-/* Usa a propriedade translate (e não transform), para não brigar com o rotate dos selos
-   nem com o translateX(-50%) do celular. */
-.vis__enter {
-  opacity: 0;
-  translate: 0 32px;
-  animation: vis-enter 0.9s var(--ease-out) forwards;
-}
-
-@keyframes vis-enter {
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
-.vis__tagbox {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.vis__tag {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  justify-content: flex-end;
-  width: 263px;
-  height: 209px;
-  padding: var(--space-6);
-  border-radius: 24px;
-  font-weight: 500;
-  font-size: 24px;
-  line-height: 1.2;
-  text-align: left;
-  transform: rotate(var(--rotate, 0deg));
-}
-
-.vis__tag--a {
-  background: var(--color-peach-strong);
-  color: #851b00;
-}
-
-.vis__tag--b {
-  background: var(--color-peach);
-  color: #b72702;
-}
-
-.vis__device {
-  /* Tela 341×741 + borda preta (8px) + aro metálico (4px). Centro alinhado ao layout anterior. */
-  --metal: linear-gradient(135deg, #f1f2f4 0%, #a4a7ac 28%, #e2e3e6 52%, #8d9095 78%, #d3d5d8 100%);
-  position: absolute;
-  top: -6px;
-  left: calc(50% + 10px);
-  width: 365px;
-  height: 765px;
-  padding: 4px;
-  border-radius: 64px;
-  background: var(--metal);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
-    0 2px 4px rgba(0, 0, 0, 0.12),
-    0 32px 64px -16px rgba(133, 27, 0, 0.35);
-  transform: translateX(-50%);
-}
-
-.vis__bezel {
-  position: relative;
-  height: 100%;
-  padding: 8px;
-  border-radius: 60px;
-  background: #0b0b0c;
-  box-shadow: inset 0 0 0 1.5px #2a2a2d;
-}
-
-.vis__screen {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 52px;
-  object-fit: cover;
-  object-position: top;
-}
-
-/* Reflexo sutil no vidro */
-.vis__bezel::after {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border-radius: 52px;
-  background: linear-gradient(118deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 32%);
-  pointer-events: none;
-}
-
-.vis__island {
-  position: absolute;
-  top: 19px;
-  left: 50%;
-  width: 108px;
-  height: 31px;
-  border-radius: var(--radius-full);
-  background: #000;
-  transform: translateX(-50%);
-}
-
-.vis__btn {
-  position: absolute;
-  width: 4px;
-  background: var(--metal);
-}
-
-.vis__btn--action,
-.vis__btn--vol-up,
-.vis__btn--vol-down {
-  left: -3px;
-  border-radius: 2px 0 0 2px;
-}
-
-.vis__btn--action {
-  top: 150px;
-  height: 30px;
-}
-
-.vis__btn--vol-up {
-  top: 205px;
-  height: 58px;
-}
-
-.vis__btn--vol-down {
-  top: 275px;
-  height: 58px;
-}
-
-.vis__btn--power {
-  top: 230px;
-  right: -3px;
-  height: 92px;
-  border-radius: 0 2px 2px 0;
-}
-
-/* Planos */
+/* Planos (handoff: título + seletor de vidas, cards com valor por vida e total no mês) */
 .plans {
   justify-content: center;
+}
+
+.n-sec.plans {
+  padding-top: 64px;
+  padding-bottom: 64px;
 }
 
 .plans__in {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 48px;
+  width: 100%;
+  /* Mais largo que o container padrão (1088px), para o benefício mais longo do card em destaque
+     ("2 Consultas / mês com especialidade médica", ~322px com ícone) caber em uma linha:
+     3 cards de ~389px − 16px de moldura − 48px de padding = ~325px de conteúdo. */
+  max-width: 1200px;
+}
+
+.plans__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 56px;
   width: 100%;
-  /* Mais largo que o container padrão (1088px): cards de ~378px, com 24px de padding, para o
-     benefício mais longo (~322px com ícone) caber em uma linha. */
-  max-width: 1184px;
+  text-align: left;
+}
+
+.plans__head .n-h {
+  max-width: 378px;
+}
+
+/* 24px abaixo dos cards; "Fale com um especialista" na linha de baixo (regra geral do .n-help a) */
+.plans__in > .n-help {
+  margin-top: -24px;
+  font-size: 14px;
+}
+
+/* Seletor de faixa de vidas */
+.band {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.band__select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #fff;
+  color: #000;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.band__select:focus-within {
+  outline: 2px solid var(--color-cta);
+  outline-offset: 2px;
+}
+
+/* Select nativo invisível por cima: recebe clique, toque e teclado. */
+.band__select select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Ocupa o espaço livre: faixa à esquerda, desconto encostado no ícone à direita */
+.band__value {
+  display: grid;
+  flex: 1;
+}
+
+.band__value > span {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.band__ghost {
+  visibility: hidden;
+}
+
+.band__off {
+  color: var(--color-success);
+}
+
+.band__chevron {
+  flex: none;
+}
+
+.band__note {
+  width: 268px;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: right;
+  color: rgba(45, 45, 45, 0.6);
 }
 
 .plans__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 346fr) minmax(0, 348fr) minmax(0, 346fr);
-  gap: var(--space-6);
+  display: flex;
+  gap: var(--space-4);
   align-items: stretch;
   width: 100%;
   text-align: left;
 }
 
+/* 36px em cima = altura do selo do card em destaque (8 + 18 + 10), para as caixas alinharem. */
 .plan-card {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
-  gap: var(--space-8);
-  padding: var(--space-6);
-  background: #fff;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  min-width: 0;
+  padding-top: 36px;
   color: #000;
 }
 
@@ -601,16 +599,59 @@ img {
   animation: fade-up 0.8s var(--ease-out) var(--enter-delay, 0s) forwards;
 }
 
+.plan-card__box {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+}
+
 .plan-card--featured {
-  border: 2px solid var(--color-featured);
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 32px;
+  background: linear-gradient(166deg, var(--color-cta) 5%, #982c10 72%);
+}
+
+.plan-card--featured .plan-card__box {
+  width: 100%;
+  border: 0;
   box-shadow: 0 4px 15.4px -1px rgba(0, 0, 0, 0.1);
 }
 
-.plan-card__head {
+.plan-card__features {
+  width: 100%;
+  font-size: 14px;
+}
+
+.feature {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #dedede;
+}
+
+.feature:last-child {
+  border-bottom: 0;
+}
+
+.feature img {
+  flex-shrink: 0;
+}
+
+.plan-card__badge {
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #fff;
+  text-transform: uppercase;
 }
 
 .plan-card__name {
@@ -619,72 +660,37 @@ img {
   line-height: 1.5;
 }
 
-.badge {
-  padding: var(--space-1) 12px;
-  border-radius: var(--radius-full);
-  background: var(--color-badge);
-  color: #fff;
-  font-weight: 700;
-  font-size: 12px;
-  line-height: 1.5;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.plan-card__main {
+.plan-card__prices {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-4);
+  width: 100%;
 }
 
-.plan-card__price {
+.plan-card__row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  column-gap: 10px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-.plan-card__amount {
-  font-size: 40px;
+.plan-card__row b {
+  font-weight: 500;
+  font-size: 32px;
   line-height: 1;
   letter-spacing: -0.011em;
-  white-space: nowrap;
 }
 
-.plan-card__suffix {
+.plan-card__row--total {
   color: var(--color-muted);
-  white-space: nowrap;
 }
 
-.plan-card__divider {
-  width: 100%;
-  height: 0;
-  margin: 0;
-  border: 0;
-  border-top: 1px solid var(--color-border);
-}
-
-.plan-card__features {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  font-size: 14px;
-}
-
-/* Ícone centralizado na 1ª linha de 14px × 1.5 = 21px */
-.plan-card__features .feature img {
-  margin-top: 2.5px;
-}
-
-.feature {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.feature img {
-  flex-shrink: 0;
-  margin-top: 4px;
+.plan-card__row--total b {
+  font-weight: 400;
+  font-size: 20px;
 }
 
 /* Frase de destaque */
@@ -703,252 +709,8 @@ img {
   text-wrap: balance;
 }
 
-/* Calculadora */
-.calc {
-  justify-content: center;
-}
-
-.calc__in {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 48px;
-  width: 100%;
-}
-
-.calc__box {
-  /* Figma: 48px entre abas e conteúdo; 32px entre total, bloco do slider e CTA. */
-  --calc-tabs-gap: 48px;
-  --calc-gap: 32px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--calc-gap);
-  width: 100%;
-}
-
-.calc__tabs {
-  display: flex;
-  margin-bottom: calc(var(--calc-tabs-gap) - var(--calc-gap));
-  width: 620px;
-  max-width: 100%;
-}
-
-.calc__tabs button {
-  flex: 1 0 0;
-  min-width: 0;
-  height: 48px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: #fff;
-  color: var(--color-text);
-  font: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.calc__tabs button:hover {
-  background: #fff7ee;
-}
-
-.calc__tabs button[aria-pressed='true'] {
-  background: var(--color-peach);
-  color: var(--color-rust);
-  font-weight: 700;
-}
-
-/* "Tem mais de 50 colaboradores?" mais afastado da calculadora (48px do gap + 32px = 80px). */
-.calc__in > .n-more {
-  margin-top: 32px;
-}
-
-/* Entrada gradual: abas, total, bloco do slider, CTA e link entram em sequência. */
-.calc__step {
-  opacity: 0;
-  filter: blur(8px);
-  transform: translateY(32px);
-}
-
-.calc__in.reveal--visible .calc__step {
-  animation: calc-step-in 0.9s var(--ease-out) var(--enter-delay, 0s) forwards;
-}
-
-@keyframes calc-step-in {
-  to {
-    opacity: 1;
-    filter: none;
-    transform: none;
-  }
-}
-
-.calc__group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-}
-
-.calc__main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-6);
-}
-
-.calc__total {
-  font-weight: 700;
-  font-size: 72px;
-  line-height: 1;
-  letter-spacing: -0.011em;
-  color: #000;
-  font-variant-numeric: tabular-nums;
-}
-
-.calc__meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Selo de desconto da faixa (Figma: SemiBold, verde). */
-.calc__off {
-  font-weight: 600;
-  color: var(--color-success);
-}
-
-.calc__meta i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--color-text);
-}
-
-.calc__slider {
-  position: relative;
-  width: 359px;
-  max-width: 100%;
-}
-
-/*
- * Pílula da faixa de vidas: enquanto ativa, oculta o .calc__meta e percorre
- * a largura dele. Com --ratio 0 encosta à esquerda, com 1 encosta à direita
- * (o translateX em % é relativo à própria pílula, então nunca extrapola).
- */
-.calc__meta-wrap {
-  position: relative;
-}
-
-.calc__tip {
-  position: absolute;
-  top: 50%;
-  left: calc(var(--ratio, 1) * 100%);
-  padding: 12px 22px;
-  border-radius: var(--radius-full);
-  background: #000;
-  color: #fff;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(calc(var(--ratio, 1) * -100%), -50%);
-  scale: 0.92;
-  transition: opacity 0.15s ease, scale 0.15s ease;
-}
-
-.calc__tip--visible {
-  opacity: 1;
-  scale: 1;
-}
-
-.calc__meta {
-  transition: opacity 0.15s ease;
-}
-
-.calc__meta--hidden {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .calc__tip,
-  .calc__meta {
-    transition: none;
-  }
-}
-
-.calc__range {
-  display: block;
-  width: 100%;
-  height: 40px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-}
-
-.calc__range::-webkit-slider-runnable-track {
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: linear-gradient(90deg, #fe491b, #982c10) 0 / var(--progress, 100%) 100% no-repeat, #eaecf0;
-}
-
-.calc__range::-moz-range-track {
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: linear-gradient(90deg, #fe491b, #982c10) 0 / var(--progress, 100%) 100% no-repeat, #eaecf0;
-}
-
-.calc__range::-webkit-slider-thumb {
-  width: 40px;
-  height: 40px;
-  margin-top: -16px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-surface-alt);
-  box-shadow: 0 7px 10.1px 1px rgba(0, 0, 0, 0.25);
-  -webkit-appearance: none;
-}
-
-.calc__range::-moz-range-thumb {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-surface-alt);
-  box-shadow: 0 7px 10.1px 1px rgba(0, 0, 0, 0.25);
-}
-
-.calc__range:focus-visible {
-  outline: 2px solid var(--color-cta);
-  outline-offset: 4px;
-  border-radius: var(--radius-full);
-}
-
-.calc__note {
-  /* A quebra de linha vem do <br> do texto; sem max-width para não quebrar de novo. */
-  padding: 10px;
-  color: #000;
-  text-align: center;
-}
-
-.calc__cta,
 .how__img .btn {
   font-weight: 800;
-}
-
-.calc__cta {
-  width: 207px;
 }
 
 /* Como funciona */
@@ -957,13 +719,14 @@ img {
   text-align: left;
 }
 
+/* Mesma largura de conteúdo dos Planos (1200px), alinhando as bordas das duas seções. */
 .how__in {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 40px;
   width: 100%;
-  max-width: 1260px;
+  max-width: 1200px;
 }
 
 .how__steps {
@@ -1020,6 +783,16 @@ img {
   font-size: 20px;
   line-height: 1.5;
   color: rgba(45, 45, 45, 0.6);
+}
+
+/* Link na mesma cor cinza da descrição, sem sublinhado (só o peso 500 o diferencia). */
+.how__desc a {
+  font-weight: 500;
+  color: inherit;
+}
+
+.how__desc a:hover {
+  color: var(--color-text);
 }
 
 .how__img {
@@ -1192,115 +965,6 @@ img {
   color: #000;
 }
 
-/*
- * Fechamento: faixa em loop + CTA final ocupam exatamente uma tela.
- * O CTA mantém a altura natural; a faixa preenche o resto.
- */
-.closing {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
-  background: var(--color-peach);
-}
-
-.closing > .cta {
-  flex: none;
-}
-
-/* Faixa "Pronto para cuidar do seu time?": 3 linhas em loop, direções alternadas */
-.mq {
-  /*
-   * A faixa é um container de altura: a fonte acompanha a largura (8.4vw) mas também
-   * cabe na altura disponível (3 linhas + 2 gaps = 4,1× a fonte; 20cqh deixa folga).
-   * --mq-size só é resolvido nos filhos, onde cqh se refere a este container.
-   */
-  --mq-size: clamp(40px, min(8.4vw, 20cqh), 120px);
-  --mq-gap: calc(var(--mq-size) * 0.55);
-  --mq-duration: 60s;
-  container-type: size;
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--color-peach);
-}
-
-.mq__rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mq-gap);
-  width: 100%;
-}
-
-.mq__row {
-  overflow: hidden;
-}
-
-.mq__track {
-  display: flex;
-  width: max-content;
-  font-weight: 700;
-  font-size: var(--mq-size);
-  line-height: 1;
-  letter-spacing: -0.011em;
-  color: var(--color-rust);
-  white-space: nowrap;
-  will-change: transform;
-  animation: mq-left var(--mq-duration) linear infinite;
-}
-
-.mq__track--right {
-  animation-name: mq-right;
-}
-
-/* Linha do meio começa deslocada, mantendo o desenho em diagonal do handoff */
-.mq__row:nth-child(2) .mq__track {
-  animation-delay: calc(var(--mq-duration) * -0.35);
-}
-
-.mq__row:nth-child(3) .mq__track {
-  animation-delay: calc(var(--mq-duration) * -0.7);
-}
-
-.mq__group {
-  display: flex;
-  flex: none;
-  gap: var(--mq-gap);
-  padding-right: var(--mq-gap);
-}
-
-/* Andam exatamente a largura de um grupo (metade da trilha) e recomeçam sem emenda */
-@keyframes mq-left {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes mq-right {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mq__track {
-    animation: none;
-    transform: translateX(-20%);
-  }
-
-  .mq__row:nth-child(2) .mq__track {
-    transform: translateX(-35%);
-  }
-}
-
 /* CTA final */
 .cta {
   display: flex;
@@ -1331,9 +995,6 @@ img {
   .hero__enter,
   .plans .plan-card,
   .plans .reveal--visible .plan-card,
-  .calc__step,
-  .calc__in.reveal--visible .calc__step,
-  .vis__enter,
   .text-generate__word {
     opacity: 1;
     filter: none;
@@ -1341,15 +1002,6 @@ img {
     translate: none;
     transition: none;
     animation: none;
-  }
-
-  /* O celular depende do translateX(-50%) para centralizar */
-  .vis__device {
-    transform: translateX(-50%);
-  }
-
-  .calc__tabs button {
-    transition: none;
   }
 }
 
@@ -1660,14 +1312,6 @@ img {
     color: var(--color-muted);
   }
 
-  .vis {
-    height: 375px;
-  }
-
-  .vis__in {
-    transform: scale(0.75);
-  }
-
   .how__in {
     flex-direction: column;
     align-items: stretch;
@@ -1695,9 +1339,45 @@ img {
 }
 
 @media (max-width: 960px) {
+  /* Hero em coluna: quadro visual em cima, texto embaixo */
+  .n-sec.hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-8);
+  }
+
+  .hero__txt {
+    flex: none;
+    order: 2;
+    gap: var(--space-6);
+  }
+
+  .hero__vis {
+    flex: none;
+    order: 1;
+    height: 200px;
+  }
+
+  /* Planos em carrossel: rolagem horizontal com snap, de borda a borda da tela (o padding devolve
+     o recuo da seção), mostrando a ponta do card seguinte para indicar que há mais. */
   .plans__grid {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 480px;
+    width: calc(100% + var(--gutter) * 2);
+    margin: 0 calc(var(--gutter) * -1);
+    padding: 0 var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .plans__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .plan-card {
+    flex: 0 0 min(340px, 85%);
+    scroll-snap-align: start;
   }
 }
 
@@ -1724,21 +1404,85 @@ img {
     display: none;
   }
 
-  .hero {
-    gap: var(--space-8);
-    min-height: 0;
+  .n-sec.hero {
+    padding-top: 40px;
+    padding-bottom: 56px;
   }
 
-  .vis {
-    height: 280px;
+  .hero .n-h {
+    font-size: 32px;
   }
 
-  .vis__in {
-    transform: scale(0.5);
+  .hero__chip {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  .hero__txt > .btn {
+    width: 100%;
+  }
+
+  .n-sec.plans {
+    padding-top: 56px;
+    padding-bottom: 56px;
   }
 
   .plans__in {
     gap: var(--space-8);
+  }
+
+  .plans__in > .n-help {
+    margin-top: 0;
+  }
+
+  /* Comparativo só no desktop/tablet; some também o atalho do menu */
+  .n-sec.compare,
+  .header__mobile a[href="#comparar"] {
+    display: none;
+  }
+
+  .plans__head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-6);
+    text-align: center;
+  }
+
+  .plans__head .n-h {
+    max-width: none;
+  }
+
+  .band {
+    align-items: stretch;
+    gap: var(--space-6);
+  }
+
+  .band__select {
+    justify-content: space-between;
+  }
+
+  .band__note {
+    width: auto;
+    text-align: center;
+  }
+
+  /* Card mais largo no celular: deixa ~16px do próximo card aparecendo (gap de 16px + 16px). */
+  .plan-card {
+    flex-basis: min(360px, calc(100% - 32px));
+  }
+
+  .plan-card__box {
+    padding-inline: var(--space-4);
+  }
+
+  /* Rótulos "Por vida" e "Total no mês" */
+  .plan-card__row {
+    font-size: 14px;
+  }
+
+  /* Vale para os dois valores (por vida e total): mesma especificidade, vem depois. */
+  .plan-card__row b {
+    font-size: 24px;
   }
 
   .statement {
@@ -1746,32 +1490,16 @@ img {
     padding-bottom: 0;
   }
 
-  .calc__in {
-    gap: 40px;
+  /* 90% da tela no mobile. Seguro para a cortina: aqui o comparativo some e a frase é o único
+     painel, então não há revelação que exija uma tela inteira. */
+  .n-sec.statement {
+    min-height: 90vh;
+    min-height: 90dvh;
   }
 
-  .calc__in > .n-more {
-    margin-top: 24px;
-  }
-
-  .calc__box {
-    --calc-tabs-gap: 40px;
-  }
-
-  .calc__tabs button {
-    padding: 0 6px;
-    font-size: 14px;
-  }
-
-  .calc__total {
-    font-size: 44px;
-  }
-
-  .calc__meta {
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 8px;
-    font-size: 16px;
+  /* Imagem mais perto dos passos no mobile (desktop: 40px) */
+  .how__in {
+    gap: var(--space-4);
   }
 
   .how__step {
