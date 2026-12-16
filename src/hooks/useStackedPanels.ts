@@ -13,6 +13,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
  * - Não altera o layout (só transform): âncoras como #calculadora continuam certas.
  * - O painel revelado precisa ter pelo menos uma tela (CSS), para não sobrar vão durante a revelação.
  *   O primeiro painel (Planos) pode ser menor: ele só sai da tela.
+ * - Painéis ocultos por CSS (ex.: comparativo no mobile) são ignorados.
  * - Com "reduzir movimento" (ou sem matchMedia, como no jsdom) nada é animado.
  */
 export function useStackedPanels(containerRef: RefObject<HTMLElement | null>) {
@@ -23,8 +24,14 @@ export function useStackedPanels(containerRef: RefObject<HTMLElement | null>) {
     gsap.registerPlugin(ScrollTrigger);
 
     const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const panels = gsap.utils.toArray<HTMLElement>('[data-stack-panel]', container);
+    // A condição "mobile" não é usada no callback: ela só faz o efeito ser refeito ao cruzar 760px,
+    // onde o comparativo aparece/some (display: none no CSS).
+    mm.add({ motion: '(prefers-reduced-motion: no-preference)', mobile: '(max-width: 760px)' }, (ctx) => {
+      if (!ctx.conditions?.motion) return;
+      // Painéis ocultos (display: none) não entram na cortina.
+      const panels = gsap.utils
+        .toArray<HTMLElement>('[data-stack-panel]', container)
+        .filter((panel) => panel.getClientRects().length > 0);
 
       // Painel anterior por cima do seguinte.
       panels.forEach((panel, i) => gsap.set(panel, { zIndex: panels.length - i }));

@@ -48,11 +48,13 @@ export function Header() {
         </a>
 
         <nav className="header__nav" aria-label="Navegação principal">
-          {navLinks.map((link) => (
-            <a key={link.href} href={link.href}>
-              {link.label}
-            </a>
-          ))}
+          {navLinks
+            .filter((link) => link.desktop)
+            .map((link) => (
+              <a key={link.label} href={link.href}>
+                {link.label}
+              </a>
+            ))}
         </nav>
 
         <a className="btn btn--primary btn--sm header__cta" href="#planos">
@@ -74,7 +76,7 @@ export function Header() {
       {open && (
         <nav id="mobile-menu" className="header__mobile" aria-label="Navegação principal (mobile)">
           {navLinks.map((link) => (
-            <a key={link.href} href={link.href} onClick={close}>
+            <a key={link.label} href={link.href} onClick={close}>
               {link.label}
               <ChevronRight />
             </a>

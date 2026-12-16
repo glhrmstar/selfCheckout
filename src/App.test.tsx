@@ -1,35 +1,94 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
-import { bandDiscount, bandRange, bandTotalCents } from './components/CalculatorSection';
 import { cardEnterDelay } from './components/PlansSection';
-import { CALC_BANDS, CALC_DEFAULT_BAND, compareRows, faq, formatBRL, plans } from './data/content';
+import {
+  bandDiscount,
+  bandRange,
+  bandTotalCents,
+  compareRows,
+  DEFAULT_BAND_INDEX,
+  faq,
+  formatBRL,
+  heroChips,
+  LIVES_BANDS,
+  plans,
+} from './data/content';
+
+/** Intl usa espaço não separável em "R$ 1,00"; o DOM do teste compara com espaço comum. */
+const brl = (cents: number) => formatBRL(cents).replace(/\s/g, ' ');
 
 describe('Home', () => {
-  it('hero: título principal e CTA para os planos', () => {
+  it('hero: título principal, selos e CTA para os planos', () => {
     render(<App />);
     expect(
       screen.getByRole('heading', { level: 1, name: 'Contrate o benefício de saúde do seu time em minutos' }),
     ).toBeInTheDocument();
     const hero = screen.getByRole('region', { name: /Contrate o benefício/ });
     expect(within(hero).getByRole('link', { name: 'Contratar agora' })).toHaveAttribute('href', '#planos');
+    heroChips.flat().forEach((chip) => expect(within(hero).getByText(chip)).toBeInTheDocument());
   });
 
-  it('planos: um card por plano com preço, CTA de compra e benefícios', () => {
+  it('planos: um card por plano com valor por vida e total da faixa padrão, CTA e benefícios', () => {
     render(<App />);
     const cards = screen.getAllByRole('article');
     expect(cards).toHaveLength(plans.length);
+    const band = LIVES_BANDS[DEFAULT_BAND_INDEX];
     plans.forEach((plan, i) => {
-      expect(within(cards[i]).getByText(formatBRL(plan.priceCents).replace(/\s/g, ' '))).toBeInTheDocument();
-      expect(within(cards[i]).getByRole('link', { name: `Comprar ${plan.name}` })).toBeInTheDocument();
-      expect(within(cards[i]).getAllByRole('listitem')).toHaveLength(plan.features.length);
+      expect(within(cards[i]).getByText(brl(band.priceCents[plan.id]))).toBeInTheDocument();
+      expect(within(cards[i]).getByText(brl(bandTotalCents(DEFAULT_BAND_INDEX, plan.id)))).toBeInTheDocument();
+      expect(within(cards[i]).getByRole('link', { name: `Contratar ${plan.name}` })).toBeInTheDocument();
+      // Benefícios + a linha da Stella.
+      expect(within(cards[i]).getAllByRole('listitem')).toHaveLength(plan.features.length + 1);
     });
     expect(screen.getByText('Mais completo')).toBeInTheDocument();
+  });
+
+  it('planos: o seletor de vidas atualiza valores, desconto e nota', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const plansSection = screen.getByRole('region', { name: 'Escolha o plano ideal para seu time' });
+    const select = within(plansSection).getByRole('combobox', { name: 'Número de vidas' });
+    const [care, premium] = plans;
+    const premiumCard = within(plansSection).getAllByRole('article')[1];
+
+    // Padrão 21 a 25: Premium R$ 75,10 × 21 vidas, 6% de desconto.
+    expect(select).toHaveDisplayValue('21 a 25 vidas · 6% de desconto');
+    expect(within(select).getByRole('option', { name: '5 a 10 vidas' })).toBeInTheDocument();
+    expect(plansSection.querySelector('.band__current .band__off')).toHaveTextContent('6% de desconto');
+    expect(within(premiumCard).getByText(brl(7510 * 21))).toBeInTheDocument();
+    expect(select).toHaveAccessibleDescription(
+      'Você paga por 21 vidas e pode incluir até 4 colaboradores, sem custo adicional.',
+    );
+
+    await user.selectOptions(select, '0');
+    // 5 a 10, preço cheio: sem selo de desconto.
+    expect(plansSection.querySelector('.band__current .band__off')).toBeNull();
+    expect(within(premiumCard).getByText(brl(premium.priceCents))).toBeInTheDocument();
+    expect(within(premiumCard).getByText(brl(7990 * 5))).toBeInTheDocument();
+    expect(within(within(plansSection).getAllByRole('article')[0]).getByText(brl(care.priceCents * 5))).toBeInTheDocument();
+    expect(select).toHaveAccessibleDescription(
+      'Você paga por 5 vidas e pode incluir até 5 colaboradores, sem custo adicional.',
+    );
   });
 
   it('cards entram com o card do centro primeiro e as pontas depois', () => {
     expect(cardEnterDelay(1, 3)).toBeLessThan(cardEnterDelay(0, 3));
     expect(cardEnterDelay(0, 3)).toBeCloseTo(cardEnterDelay(2, 3));
+  });
+
+  it('sem calculadora, faixa visual nem marquee', () => {
+    render(<App />);
+    expect(screen.queryByRole('region', { name: 'Quanto custa para o seu time?' })).toBeNull();
+    expect(screen.queryByRole('slider')).toBeNull();
+    expect(screen.queryByText('Pronto para cuidar do seu time?')).toBeNull();
+  });
+
+  it('comparativo vem logo depois dos planos', () => {
+    const { container } = render(<App />);
+    expect(container.querySelector('#planos')?.nextElementSibling).toBe(container.querySelector('#comparar'));
+    // Carrossel dos cards (no mobile) é rolável pelo teclado.
+    expect(screen.getByRole('region', { name: 'Planos' })).toHaveAttribute('tabindex', '0');
   });
 
   it('seções empilhadas: sem matchMedia nada é animado e o conteúdo fica visível', () => {
@@ -41,63 +100,22 @@ describe('Home', () => {
     expect(container.querySelector('.plans__in')).toHaveClass('reveal--visible');
   });
 
-  it('calculadora: total = preço por vida × vidas, atualiza com plano e slider', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    const calc = screen.getByRole('region', { name: 'Quanto custa para o seu time?' });
-    const [, premium] = plans;
-
-    const total = () => calc.querySelector('.calc__total')?.textContent ?? '';
-    // Faixa padrão 26-30: Care R$ 55,70 × 26 vidas.
-    expect(total()).toContain(formatBRL(5570 * 26));
-    expect(calc.querySelector('.calc__off')).toHaveTextContent('7% OFF');
-
-    await user.click(within(calc).getByRole('button', { name: premium.name }));
-    expect(within(calc).getByRole('button', { name: premium.name })).toHaveAttribute('aria-pressed', 'true');
-    expect(total()).toContain(formatBRL(bandTotalCents(CALC_DEFAULT_BAND, premium.id)));
-
-    const slider = within(calc).getByRole('slider', { name: 'Número de vidas' });
-    expect(slider).toHaveAttribute('max', '8');
-    fireEvent.change(slider, { target: { value: '0' } });
-    // 5-10, Premium cheio: R$ 79,90 × 5.
-    expect(total()).toContain(formatBRL(7990 * 5));
-    expect(calc.querySelector('.calc__meta')).toHaveTextContent('5 a 10 vidas');
-    expect(calc.querySelector('.calc__off')).toBeNull();
-    expect(calc.querySelector('.calc__meta')).toHaveTextContent(formatBRL(7990).replace(/\s/g, ' '));
-    expect(calc.querySelector('.calc__note')).toHaveTextContent('Você paga por 5 vidas e pode incluir até 5');
-    expect(slider).toHaveAttribute('aria-valuetext', '5 a 10 vidas');
-  });
-
-  it('calculadora: tooltip da faixa aparece só ao mover o slider', () => {
-    vi.useFakeTimers();
-    try {
-      render(<App />);
-      const calc = screen.getByRole('region', { name: 'Quanto custa para o seu time?' });
-      const tip = calc.querySelector('.calc__tip');
-      expect(tip).not.toHaveClass('calc__tip--visible');
-
-      fireEvent.change(within(calc).getByRole('slider', { name: 'Número de vidas' }), { target: { value: '3' } });
-      expect(tip).toHaveClass('calc__tip--visible');
-      expect(tip).toHaveTextContent('21 a 25 vidas');
-      expect(calc.querySelector('.calc__meta')).toHaveClass('calc__meta--hidden');
-
-      act(() => vi.advanceTimersByTime(1000));
-      expect(tip).not.toHaveClass('calc__tip--visible');
-      expect(calc.querySelector('.calc__meta')).not.toHaveClass('calc__meta--hidden');
-      expect(calc.querySelector('.calc__meta')).toHaveTextContent('21 a 25 vidas');
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
   it('faixas: 9 opções de 5 a 10 até 46 a 50, contíguas, com desconto', () => {
-    expect(CALC_BANDS.map((_, i) => bandRange(i))).toEqual([
+    expect(LIVES_BANDS.map((_, i) => bandRange(i))).toEqual([
       '5 a 10', '11 a 15', '16 a 20', '21 a 25', '26 a 30', '31 a 35', '36 a 40', '41 a 45', '46 a 50',
     ]);
-    expect(CALC_BANDS.map((_, i) => bandDiscount(i))).toEqual([
-      null, '2,5% OFF', '5% OFF', '6% OFF', '7% OFF', '8% OFF', '9% OFF', '10% OFF', '10% OFF',
+    expect(LIVES_BANDS.map((_, i) => bandDiscount(i))).toEqual([
+      null,
+      '2,5% de desconto',
+      '5% de desconto',
+      '6% de desconto',
+      '7% de desconto',
+      '8% de desconto',
+      '9% de desconto',
+      '10% de desconto',
+      '10% de desconto',
     ]);
-    CALC_BANDS.slice(1).forEach((band, i) => expect(band.min).toBe(CALC_BANDS[i].max + 1));
+    LIVES_BANDS.slice(1).forEach((band, i) => expect(band.min).toBe(LIVES_BANDS[i].max + 1));
   });
 
   it('mostra o botão flutuante do WhatsApp', () => {
