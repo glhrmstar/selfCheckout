@@ -107,8 +107,8 @@ export const bandNote = (index: number) => {
 // Selos do hero. "Sem fidelidade" segue a FAQ ("Não há fidelidade", aviso prévio de 60 dias).
 // TODO(jurídico): validar "Sem fidelidade" com o contrato.
 export const heroChips = [
-  ['Contratação 100% online', 'Pague com o cartão de crédito'],
-  ['Sem carência', 'Sem fidelidade'],
+  ['Pague com o cartão de crédito', 'Sem carência'],
+  ['Contratação 100% online', 'Sem fidelidade'],
 ] as const;
 
 export const STATEMENT = 'O benefício que seus colaboradores merecem';

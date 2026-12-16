@@ -51,7 +51,7 @@ export function Header() {
           {navLinks
             .filter((link) => link.desktop)
             .map((link) => (
-              <a key={link.label} href={link.href}>
+              <a key={link.label} href={link.href} data-label={link.label}>
                 {link.label}
               </a>
             ))}
