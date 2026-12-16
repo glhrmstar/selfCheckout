@@ -976,6 +976,14 @@ img {
   color: #000;
 }
 
+/* Desktop: ajuda dos planos em uma linha só (mobile: link na linha de baixo) */
+@media (min-width: 761px) {
+  .plans__in > .n-help a {
+    display: inline;
+    margin-top: 0;
+  }
+}
+
 /* Desktop: botão do hero maior (mobile: 48px de altura e largura total) */
 @media (min-width: 761px) {
   .hero__txt > .btn {
