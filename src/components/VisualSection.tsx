@@ -3,7 +3,7 @@ import { heroChips } from '../data/content';
 import { useInView } from '../hooks/useInView';
 
 // Mesmos textos dos selos do hero.
-const [[ONLINE, CARD], [NO_WAITING, NO_LOCK_IN]] = heroChips;
+const [[CARD, NO_WAITING], [ONLINE, NO_LOCK_IN]] = heroChips;
 
 type TagProps = {
   /** Caixa onde o card girado cabe: [left, top, width, height] em px dentro do grupo. */

@@ -1,11 +1,11 @@
 import { heroChips } from '../data/content';
 import { TextGenerateEffect } from './TextGenerateEffect';
 
-// Frase corrida: a quebra vem da largura do título (513px no desktop), como no Figma 27:3222.
+// Frase corrida: a quebra vem da largura do título (486px no desktop), como no Figma 27:3222.
 const TITLE_LINES = ['Contrate o benefício de saúde do seu time em minutos'];
 
 // Título sobe com fade + blur; subtítulo, selos e botão entram logo em seguida (ver .hero__enter no CSS).
-// À direita, o quadro visual do handoff (placeholder até a arte final).
+// À direita, a foto (no mobile ela vem em cima do texto).
 export function HeroSection() {
   return (
     <section id="inicio" className="n-sec hero" aria-labelledby="hero-title">
@@ -33,7 +33,13 @@ export function HeroSection() {
           Contratar agora
         </a>
       </div>
-      <div className="hero__vis hero__enter" style={{ animationDelay: '0.4s' }} aria-hidden="true" />
+      <div className="hero__vis hero__enter" style={{ animationDelay: '0.4s' }}>
+        <img
+          src="./assets/hero.webp"
+          alt="Pessoa de avental sorri olhando o celular em uma padaria"
+          fetchPriority="high"
+        />
+      </div>
     </section>
   );
 }

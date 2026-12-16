@@ -27,6 +27,7 @@ describe('Home', () => {
     const hero = screen.getByRole('region', { name: /Contrate o benefício/ });
     expect(within(hero).getByRole('link', { name: 'Contratar agora' })).toHaveAttribute('href', '#planos');
     heroChips.flat().forEach((chip) => expect(within(hero).getByText(chip)).toBeInTheDocument());
+    expect(within(hero).getByRole('img')).toHaveAttribute('src', './assets/hero.webp');
   });
 
   it('planos: um card por plano com valor por vida e total da faixa padrão, CTA e benefícios', () => {
