@@ -7,7 +7,7 @@ import { StatementSection } from './components/StatementSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { CompareSection } from './components/CompareSection';
 import { FaqSection } from './components/FaqSection';
-import { CtaSection } from './components/CtaSection';
+import { VisualSection } from './components/VisualSection';
 import { Footer } from './components/Footer';
 import { WhatsAppButton } from './components/WhatsAppButton';
 
@@ -25,7 +25,7 @@ export default function App() {
         <StatementSection />
         <HowItWorksSection />
         <FaqSection />
-        <CtaSection />
+        <VisualSection />
       </main>
       <Footer />
       <WhatsAppButton />

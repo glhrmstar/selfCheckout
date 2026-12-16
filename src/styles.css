@@ -15,7 +15,6 @@
   --color-link-hover: #9e2506;
   --color-peach: #ffefdd;
   --color-peach-strong: #ffbb87;
-  --color-rust: #b62500;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   --font-body: 'Funnel Display', system-ui, sans-serif;
@@ -154,11 +153,6 @@ img {
 .btn--lg {
   min-height: 48px;
   font-size: 16px;
-}
-
-.btn--xl {
-  min-height: 48px;
-  font-size: 20px;
 }
 
 /* Header */
@@ -400,6 +394,8 @@ img {
 }
 
 .hero .n-h {
+  max-width: 513px;
+  text-wrap: wrap;
   font-size: 48px;
   line-height: 120%;
   color: var(--color-text);
@@ -407,7 +403,8 @@ img {
 
 .hero .n-sub {
   max-width: none;
-  color: #000;
+  letter-spacing: -0.011em;
+  color: var(--color-text);
 }
 
 .hero__chips {
@@ -965,29 +962,233 @@ img {
   color: #000;
 }
 
-/* CTA final */
-.cta {
+/* Desktop: FAQ mais compacta, para caber em uma tela de 900px */
+@media (min-width: 761px) {
+  .faq__in {
+    gap: var(--space-6);
+  }
+
+  .faq__heading {
+    margin: 10px 0;
+  }
+
+  .faq__item--open {
+    padding-bottom: var(--space-4);
+  }
+}
+
+/* Seção final: uma tela de altura, texto em cima e celular ancorado no pé, cortado pelo rodapé */
+.vis {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6);
-  /* Mesma largura de conteúdo da lista da FAQ (896px) */
-  padding: 120px max(var(--gutter), calc((100% - 896px) / 2));
+  height: 100vh;
+  height: 100dvh;
+  /* Em telas muito baixas, garante espaço para o texto e parte do celular */
+  min-height: 600px;
+  padding: 80px var(--gutter) 0;
+  overflow: hidden;
+  text-align: center;
   background: var(--color-peach);
 }
 
-.cta p {
-  font-weight: 600;
-  font-size: 32px;
-  line-height: 1.5;
-  letter-spacing: -0.011em;
-  color: var(--color-rust);
+/* Em telas altas, a sobra se divide entre o topo e o vão acima do celular */
+.vis .n-head {
+  margin-top: auto;
 }
 
-.cta .btn {
+.vis .n-sub {
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+.vis > .btn {
   flex: none;
-  min-height: 56px;
-  padding: 0 var(--space-6);
+  margin-top: var(--space-8);
+}
+
+/* Ocupa o resto da tela, até 700px: menos que o celular (765px), para ele sempre encostar no rodapé */
+.vis__stage {
+  position: relative;
+  flex: 0 1 700px;
+  width: 365px;
+  max-width: 100%;
+  min-height: 0;
+  margin-top: auto;
+  padding-top: 56px;
+}
+
+.vis__enter {
+  opacity: 0;
+  translate: 0 32px;
+}
+
+.vis--visible .vis__enter {
+  animation: vis-enter 0.9s var(--ease-out) forwards;
+}
+
+@keyframes vis-enter {
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Cards girados ao lado do celular: só no desktop, onde cabem inteiros */
+.vis__tags {
+  position: absolute;
+  top: 56px;
+  display: none;
+  height: 482px;
+}
+
+.vis__tags--left {
+  right: calc(100% + 20px);
+  width: 328px;
+  transform-origin: 100% 0;
+}
+
+.vis__tags--right {
+  left: calc(100% + 23px);
+  width: 308px;
+  transform-origin: 0 0;
+}
+
+@media (min-width: 1101px) {
+  .vis__tags {
+    display: block;
+  }
+}
+
+/* Notebooks com tela baixa: cards menores, para o rodapé não cortar os textos */
+@media (min-width: 1101px) and (max-height: 820px) {
+  .vis__tags {
+    top: 24px;
+    transform: scale(0.72);
+  }
+}
+
+.vis__tagbox {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vis__tag {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 263px;
+  height: 209px;
+  padding: var(--space-6);
+  border-radius: 24px;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.2;
+  text-align: left;
+  transform: rotate(var(--rotate, 0deg));
+}
+
+.vis__tag--a {
+  background: var(--color-peach-strong);
+  color: #851b00;
+}
+
+/* Branco: o laranja claro original sumiria no fundo da seção */
+.vis__tag--b {
+  background: #fff;
+  color: #b72702;
+}
+
+.vis__device {
+  /* Tela 341×741 + borda preta (8px) + aro metálico (4px). */
+  --metal: linear-gradient(135deg, #f1f2f4 0%, #a4a7ac 28%, #e2e3e6 52%, #8d9095 78%, #d3d5d8 100%);
+  position: relative;
+  width: 365px;
+  height: 765px;
+  padding: 4px;
+  border-radius: 64px;
+  background: var(--metal);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+    0 2px 4px rgba(0, 0, 0, 0.12),
+    0 32px 64px -16px rgba(133, 27, 0, 0.35);
+}
+
+.vis__bezel {
+  position: relative;
+  height: 100%;
+  padding: 8px;
+  border-radius: 60px;
+  background: #0b0b0c;
+  box-shadow: inset 0 0 0 1.5px #2a2a2d;
+}
+
+.vis__screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 52px;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Reflexo sutil no vidro */
+.vis__bezel::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 52px;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 32%);
+  pointer-events: none;
+}
+
+.vis__island {
+  position: absolute;
+  top: 19px;
+  left: 50%;
+  width: 108px;
+  height: 31px;
+  border-radius: var(--radius-full);
+  background: #000;
+  transform: translateX(-50%);
+}
+
+.vis__btn {
+  position: absolute;
+  width: 4px;
+  background: var(--metal);
+}
+
+.vis__btn--action,
+.vis__btn--vol-up,
+.vis__btn--vol-down {
+  left: -3px;
+  border-radius: 2px 0 0 2px;
+}
+
+.vis__btn--action {
+  top: 150px;
+  height: 30px;
+}
+
+.vis__btn--vol-up {
+  top: 205px;
+  height: 58px;
+}
+
+.vis__btn--vol-down {
+  top: 275px;
+  height: 58px;
+}
+
+.vis__btn--power {
+  top: 230px;
+  right: -3px;
+  height: 92px;
+  border-radius: 0 2px 2px 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -995,6 +1196,8 @@ img {
   .hero__enter,
   .plans .plan-card,
   .plans .reveal--visible .plan-card,
+  .vis__enter,
+  .vis--visible .vis__enter,
   .text-generate__word {
     opacity: 1;
     filter: none;
@@ -1388,6 +1591,22 @@ img {
 }
 
 @media (max-width: 760px) {
+  .vis {
+    padding-top: 56px;
+  }
+
+  /* Celular a 80% (612px de altura) */
+  .vis__stage {
+    flex-basis: 560px;
+    width: 292px;
+    padding-top: 40px;
+  }
+
+  .vis__device {
+    transform: scale(0.8);
+    transform-origin: 0 0;
+  }
+
   .header__cta {
     display: none;
   }
@@ -1405,8 +1624,7 @@ img {
   }
 
   .n-h br,
-  .n-sub br,
-  .cta br {
+  .n-sub br {
     display: none;
   }
 
@@ -1417,6 +1635,7 @@ img {
 
   .hero .n-h {
     font-size: 32px;
+    text-wrap: balance;
   }
 
   .hero__chip {
@@ -1531,16 +1750,6 @@ img {
 
   .how__img {
     height: 420px;
-  }
-
-  .cta {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 56px var(--gutter);
-  }
-
-  .cta p {
-    font-size: 24px;
   }
 }
 

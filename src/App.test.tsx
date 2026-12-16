@@ -77,11 +77,21 @@ describe('Home', () => {
     expect(cardEnterDelay(0, 3)).toBeCloseTo(cardEnterDelay(2, 3));
   });
 
-  it('sem calculadora, faixa visual nem marquee', () => {
+  it('sem calculadora nem marquee', () => {
     render(<App />);
     expect(screen.queryByRole('region', { name: 'Quanto custa para o seu time?' })).toBeNull();
     expect(screen.queryByRole('slider')).toBeNull();
     expect(screen.queryByText('Pronto para cuidar do seu time?')).toBeNull();
+  });
+
+  it('seção final: título, CTA e celular, logo antes do rodapé', () => {
+    const { container } = render(<App />);
+    const visual = screen.getByRole('region', { name: 'Contrate online' });
+    expect(within(visual).getByText('Sem carência e seus colaboradores já podem usar')).toBeInTheDocument();
+    expect(within(visual).getByRole('link', { name: 'Contratar agora' })).toHaveAttribute('href', '#planos');
+    expect(visual).toHaveClass('vis--visible');
+    expect(container.querySelector('main')?.lastElementChild).toBe(visual);
+    expect(visual.previousElementSibling).toBe(container.querySelector('#faq'));
   });
 
   it('comparativo vem logo depois dos planos', () => {
